@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Lumikeep design tokens.
+  Neutral palette and semantic roles ported from Astryx (meta/astryx, MIT) theme "neutral":
+  each token is a [light, dark] pair, mirrored here as Light*/Dark* keys and AppThemeBinding styles.
+  Brand colours (Brand, BrandAlt) are Lumikeep's own.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Astryx neutral ramp -->
+    <Color x:Key="Neutral0">#000000</Color>
+    <Color x:Key="Neutral5">#111111</Color>
+    <Color x:Key="Neutral10">#1B1B1B</Color>
+    <Color x:Key="Neutral15">#262626</Color>
+    <Color x:Key="Neutral20">#303030</Color>
+    <Color x:Key="Neutral30">#474747</Color>
+    <Color x:Key="Neutral35">#525252</Color>
+    <Color x:Key="Neutral45">#6A6A6A</Color>
+    <Color x:Key="Neutral60">#919191</Color>
+    <Color x:Key="Neutral65">#9E9E9E</Color>
+    <Color x:Key="Neutral85">#D4D4D4</Color>
+    <Color x:Key="Neutral90">#E2E2E2</Color>
+    <Color x:Key="Neutral95">#F1F1F1</Color>
+    <Color x:Key="Neutral100">#FFFFFF</Color>
+
+    <!-- Semantic roles: light -->
+    <Color x:Key="LightBackgroundBody">#F4F3F1</Color>
+    <Color x:Key="LightBackgroundSurface">#FFFFFF</Color>
+    <Color x:Key="LightBackgroundCard">#FFFFFF</Color>
+    <Color x:Key="LightBackgroundMuted">#F1F1F1</Color>
+    <Color x:Key="LightTextPrimary">#000000</Color>
+    <Color x:Key="LightTextSecondary">#474747</Color>
+    <Color x:Key="LightTextDisabled">#919191</Color>
+    <Color x:Key="LightAccent">#1B1B1B</Color>
+    <Color x:Key="LightOnAccent">#FFFFFF</Color>
+    <Color x:Key="LightBorder">#14000000</Color>
+    <Color x:Key="LightBorderEmphasized">#D4D4D4</Color>
+    <Color x:Key="LightNeutralFill">#0F000000</Color>
+    <Color x:Key="LightInfo">#0074E2</Color>
+    <Color x:Key="LightSuccess">#198100</Color>
+    <Color x:Key="LightError">#C9303A</Color>
+    <Color x:Key="LightSuccessMuted">#BCE0BB</Color>
+    <Color x:Key="LightErrorMuted">#FFC4BE</Color>
+    <Color x:Key="LightInfoMuted">#B9D7FF</Color>
+
+    <!-- Semantic roles: dark -->
+    <Color x:Key="DarkBackgroundBody">#1B1B1B</Color>
+    <Color x:Key="DarkBackgroundSurface">#262626</Color>
+    <Color x:Key="DarkBackgroundCard">#1B1B1B</Color>
+    <Color x:Key="DarkBackgroundMuted">#1B1B1B</Color>
+    <Color x:Key="DarkTextPrimary">#FFFFFF</Color>
+    <Color x:Key="DarkTextSecondary">#9E9E9E</Color>
+    <Color x:Key="DarkTextDisabled">#525252</Color>
+    <Color x:Key="DarkAccent">#F1F1F1</Color>
+    <Color x:Key="DarkOnAccent">#111111</Color>
+    <Color x:Key="DarkBorder">#1AFFFFFF</Color>
+    <Color x:Key="DarkBorderEmphasized">#525252</Color>
+    <Color x:Key="DarkNeutralFill">#1AFFFFFF</Color>
+    <Color x:Key="DarkInfo">#6D9CFE</Color>
+    <Color x:Key="DarkSuccess">#64AF4C</Color>
+    <Color x:Key="DarkError">#FF705D</Color>
+    <Color x:Key="DarkSuccessMuted">#3D90CA90</Color>
+    <Color x:Key="DarkErrorMuted">#3DFF9890</Color>
+    <Color x:Key="DarkInfoMuted">#3D88BCFF</Color>
+
+    <!-- Lumikeep brand: one ember accent for the main action, flat fills, no gradients.
+         Brand on white text: 4.8:1. BrandText is the accent used as text (links, selected tabs) per theme. -->
+    <Color x:Key="Brand">#C4511D</Color>
+    <Color x:Key="BrandAlt">#2E7D5B</Color>
+    <Color x:Key="BrandDeep">#1A1713</Color>
+    <Color x:Key="OnBrand">#FFFFFF</Color>
+    <Color x:Key="LightBrandText">#A8431A</Color>
+    <Color x:Key="DarkBrandText">#F2995F</Color>
+    <Color x:Key="LightBrandMuted">#FBEBE2</Color>
+    <Color x:Key="DarkBrandMuted">#3A2418</Color>
+    <Color x:Key="LightWarning">#9A5B00</Color>
+    <Color x:Key="DarkWarning">#F0B35A</Color>
+    <Color x:Key="CanvasBackdrop">#0E0E10</Color>
+
+    <!-- Kept for template styles -->
+    <Color x:Key="Primary">#C4511D</Color>
+    <Color x:Key="Secondary">#2E7D5B</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+
+    <SolidColorBrush x:Key="BrandGradient" Color="#C4511D" />
+
+    <!-- Astryx Neutral radii -->
+    <x:Double x:Key="RadiusInner">6</x:Double>
+    <x:Double x:Key="RadiusElement">10</x:Double>
+    <x:Double x:Key="RadiusContainer">12</x:Double>
+    <x:Double x:Key="RadiusPage">28</x:Double>
+    <x:Double x:Key="RadiusChat">28</x:Double>
+
+    <!-- Astryx type scale (base 14, ratio 1.2; touch base 16) -->
+    <OnIdiom x:Key="FontBody" x:TypeArguments="x:Double" Phone="15" Default="14" />
+    <OnIdiom x:Key="FontSmall" x:TypeArguments="x:Double" Phone="13" Default="12" />
+    <OnIdiom x:Key="FontH3" x:TypeArguments="x:Double" Phone="18" Default="17" />
+    <OnIdiom x:Key="FontH2" x:TypeArguments="x:Double" Phone="22" Default="20" />
+    <OnIdiom x:Key="FontH1" x:TypeArguments="x:Double" Phone="28" Default="29" />
+</ResourceDictionary>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Home. Hierarchy, top to bottom: what the app does (H1 + one fact), the one main action (Open photo),
+  secondary ways in, work in progress, the AI connection, recent projects, then how privacy works.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Lumikeep.App.Controls"
+             xmlns:theme="clr-namespace:Lumikeep.App.Theme"
+             xmlns:storage="clr-namespace:Lumikeep.Core.Storage;assembly=Lumikeep.Core"
+             x:Class="Lumikeep.App.Pages.HomePage"
+             Shell.NavBarIsVisible="False"
+             Title="Lumikeep">
+
+    <ScrollView x:Name="Scroller">
+        <VerticalStackLayout x:Name="Root" Padding="20,12,20,32" Spacing="24">
+
+            <!-- App bar -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Border WidthRequest="30" HeightRequest="30" StrokeThickness="0" BackgroundColor="{StaticResource Brand}" StrokeShape="RoundRectangle 8" Padding="6">
+                    <Path Data="M12 3 C13 9 15 11 21 12 C15 13 13 15 12 21 C11 15 9 13 3 12 C9 11 11 9 12 3 Z" Fill="White" Aspect="Uniform" />
+                </Border>
+                <Label Grid.Column="1" Text="Lumikeep" FontFamily="OpenSansSemibold" FontSize="17" VerticalOptions="Center" />
+                <controls:IconButton x:Name="SettingsButton" Grid.Column="2" Icon="{x:Static theme:Icons.Settings}" Label="Settings" />
+            </Grid>
+
+            <!-- What it is, and the one main action -->
+            <VerticalStackLayout Spacing="10" Margin="0,8,0,0">
+                <Label Text="Edit photos by describing the change." Style="{StaticResource H1}" SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="Your photo stays on this device. The AI only receives your words and a short text summary."
+                       Style="{StaticResource Secondary}" FontSize="{StaticResource FontBody}" />
+            </VerticalStackLayout>
+
+            <Grid x:Name="ActionGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Button x:Name="OpenButton" Grid.ColumnSpan="2" Text="Open photo" Style="{StaticResource PrimaryButton}" MinimumHeightRequest="52" FontSize="16"
+                        AutomationId="Open photo" AutomationProperties.Name="Open photo" />
+                <Button x:Name="CameraButton" Grid.Row="1" Text="Take photo" Style="{StaticResource OutlineButton}"
+                        AutomationId="Take photo" AutomationProperties.Name="Take photo" />
+                <Button x:Name="SampleButton" Grid.Row="1" Grid.Column="1" Text="Try a sample" Style="{StaticResource OutlineButton}"
+                        AutomationId="Try a sample" AutomationProperties.Name="Try a sample" />
+            </Grid>
+            <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False" HorizontalOptions="Start" Margin="0,-12,0,0" />
+
+            <!-- Continue -->
+            <Border x:Name="ContinueCard" Style="{StaticResource Card}" IsVisible="False" Padding="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border WidthRequest="52" HeightRequest="52" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="{StaticResource CanvasBackdrop}">
+                        <Image x:Name="ContinueThumb" Aspect="AspectFill" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Continue editing" Style="{StaticResource Secondary}" />
+                        <Label x:Name="ContinueName" FontFamily="OpenSansSemibold" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <Button x:Name="ContinueButton" Grid.Column="2" Text="Open" Style="{StaticResource OutlineButton}" VerticalOptions="Center"
+                            AutomationId="Continue editing" AutomationProperties.Name="Continue editing" />
+                </Grid>
+            </Border>
+
+            <!-- AI connection -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="AI ASSISTANT" Style="{StaticResource Eyebrow}" SemanticProperties.HeadingLevel="Level2" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label x:Name="ModeLabel" FontFamily="OpenSansSemibold" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                            <Border x:Name="StatusPill" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,3" VerticalOptions="Center">
+                                <Label x:Name="StatusText" FontSize="{StaticResource FontSmall}" FontFamily="OpenSansSemibold" />
+                            </Border>
+                        </Grid>
+                        <Label x:Name="AiHint" Style="{StaticResource Secondary}" />
+                        <Button x:Name="AiButton" Text="Connect an AI service" Style="{StaticResource OutlineButton}" HorizontalOptions="Start" AutomationId="AI service"
+                                AutomationProperties.Name="Connect an AI service" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Recent -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="RECENT PROJECTS" Style="{StaticResource Eyebrow}" SemanticProperties.HeadingLevel="Level2" />
+                <Label x:Name="EmptyRecent" Text="Projects you edit are saved on this device and appear here." Style="{StaticResource Secondary}" />
+                <CollectionView x:Name="RecentList" HeightRequest="162" SelectionMode="None" IsVisible="False">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="storage:ProjectSummary">
+                            <Border Style="{StaticResource Card}" Padding="0" WidthRequest="148">
+                                <Grid RowDefinitions="112,Auto">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnOpenProject" CommandParameter="{Binding Id}" />
+                                    </Grid.GestureRecognizers>
+                                    <Image Source="{Binding ThumbnailPath}" Aspect="AspectFill" BackgroundColor="{StaticResource CanvasBackdrop}" />
+                                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Padding="10,4,2,4">
+                                        <Label Text="{Binding Name}" LineBreakMode="TailTruncation" VerticalOptions="Center" FontSize="{StaticResource FontSmall}" />
+                                        <controls:IconButton Grid.Column="1" Icon="{x:Static theme:Icons.Trash}" Label="Delete project" WidthRequest="44" HeightRequest="44" IconSize="18"
+                                                             Clicked="OnDeleteProject" BindingContext="{Binding Id}" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <!-- How privacy works -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="HOW YOUR PHOTO STAYS PRIVATE" Style="{StaticResource Eyebrow}" SemanticProperties.HeadingLevel="Level2" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="28,*">
+                            <Label Text="1" FontFamily="OpenSansSemibold" TextColor="{AppThemeBinding Light={StaticResource LightBrandText}, Dark={StaticResource DarkBrandText}}" />
+                            <Label Grid.Column="1" Text="Lumikeep reads the photo on this device: light, colour, faces, subject." />
+                        </Grid>
+                        <Grid ColumnDefinitions="28,*">
+                            <Label Text="2" FontFamily="OpenSansSemibold" TextColor="{AppThemeBinding Light={StaticResource LightBrandText}, Dark={StaticResource DarkBrandText}}" />
+                            <Label Grid.Column="1" Text="The AI gets your request and that text summary. Never pixels, thumbnails or file paths." />
+                        </Grid>
+                        <Grid ColumnDefinitions="28,*">
+                            <Label Text="3" FontFamily="OpenSansSemibold" TextColor="{AppThemeBinding Light={StaticResource LightBrandText}, Dark={StaticResource DarkBrandText}}" />
+                            <Label Grid.Column="1" Text="It answers with edit steps. They run here, and you keep or reject them." />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <Label Text="Open source parts: .NET MAUI, SkiaSharp, ONNX Runtime and the YuNet face model (MIT), Open Sans (Apache-2.0)."
+                   Style="{StaticResource Secondary}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

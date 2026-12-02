@@ -1,0 +1,40 @@
+# Build output
+bin/
+obj/
+/dist/
+/artifacts/
+*.apk
+*.aab
+*.msix
+*.zip
+*.exe
+*.dll
+*.pdb
+
+# IDE and user state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local credentials and keys (keys live in OS secure storage / user-secrets, never here)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.keystore
+*.jks
+.claude/settings.local.json
+
+# Logs and scratch
+*.log
+TestResults/
+coverage/
+
+# Harness intermediate outputs (screens, reports)
+_workspace/
+_workspace_*/

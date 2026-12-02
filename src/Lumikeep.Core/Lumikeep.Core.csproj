@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Lumikeep.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- SkiaSharp: MIT license. Image codecs and text rasterization, on device. -->
+    <PackageReference Include="SkiaSharp" Version="4.157.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lumikeep.Core.Tests" />
+  </ItemGroup>
+</Project>

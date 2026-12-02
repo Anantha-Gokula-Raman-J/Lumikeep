@@ -1,0 +1,226 @@
+<p align="center"><img src="docs/images/icon.png" width="96" alt="Lumikeep icon"></p>
+
+# Lumikeep
+
+**Edit photos by describing the change. Your photo never leaves your device.**
+
+Lumikeep is a free, open-source photo editor for Android and Windows. Type what you want ("make it warmer and brighter", "blur the background", "turn it into a watercolor") and an AI assistant turns your words into edit steps that run on your phone or PC. You review the result and keep or reject it.
+
+The AI never sees your photo. Lumikeep analyses the image on the device and sends only text: your request plus a short written summary such as "landscape, a little dark, warm cast, subject left of centre". Bring your own API key for **OpenAI (ChatGPT models)**, **Anthropic (Claude)**, **Google Gemini**, **OpenRouter** or any OpenAI-compatible service, or use the built-in on-device assistant with no network at all.
+
+**[⬇ Android APK](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Android.apk)** · **[⬇ Windows x64 ZIP](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Windows-x64.zip)** · [SHA-256](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-SHA256.txt) · [All releases](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases)
+
+| Home | Describe an edit | Keep or reject |
+| --- | --- | --- |
+| ![Lumikeep Home: open a photo, AI assistant status, how privacy works](docs/images/android-home.png) | ![The assistant ran two edit steps on the device and asks to keep the changes](docs/images/android-chat.png) | ![A watercolor style added as a new layer above the untouched original](docs/images/android-style.png) |
+
+## See it in action
+
+A 48-second run on an Android phone, using the built-in sample photo and the on-device assistant:
+
+![Lumikeep demo: describe an edit, accept it, add a watercolor style, compare with the original](docs/media/lumikeep-demo.gif)
+
+▶ [Watch the full-quality MP4](docs/media/lumikeep-demo.mp4) (sped up while the on-device steps run).
+
+## Why Lumikeep?
+
+Most "AI photo editors" upload your picture to a server. That is a poor fit for family photos, documents, work images or anything you would rather keep to yourself.
+
+Lumikeep splits the job differently:
+
+1. **Your device reads the photo.** Exposure, colour, faces (with the bundled YuNet face model), the likely subject and the scene are measured locally and written down as plain text.
+2. **The AI plans; it does not see.** The model gets your request, that text summary and the list of editing tools. It answers with tool calls such as `adjust_exposure {stops: 0.4}` or `replace_background {mode: "blur"}`.
+3. **Your device edits.** Every call is validated (types, ranges, layer ids) and run locally. Nothing is applied until you tap **Accept**, and every step can be undone.
+
+A **What the AI sees** button in the chat shows the exact text that was sent, so you can check for yourself. A privacy guard inspects every outgoing request and blocks image bytes, base64 data, data/file/content URIs and local file paths before anything reaches the network.
+
+## Features
+
+- **Chat editing:** describe changes in your own words; follow-ups build on the previous result.
+- **Your choice of AI:** OpenAI, Anthropic (Claude), Google Gemini, OpenRouter, any OpenAI-compatible API (Groq, Mistral, DeepSeek, Ollama on your network…), a self-hosted gateway, or fully on-device.
+- **Light:** brightness, exposure, contrast, highlights and shadows, for the whole photo, only the subject, or only the background.
+- **Colour:** warmth, tint, saturation, vibrance, 12 looks (vivid, cinematic, noir, golden hour…) and auto enhance.
+- **Effects:** sharpen, blur, noise reduction, vignette, text, and 9 artistic styles (anime painting, sketch, watercolor, cartoon, oil painting, pop art, pixel art, coloured pencil, duotone).
+- **Smart tools, on device:** select the subject, remove, blur or replace the background, and erase an object by drawing a box.
+- **Crop and rotate:** aspect ratios, 90° turns, straighten, flip and resize.
+- **Layers:** your original is protected; edits and styles go on layers you can hide, fade, reorder, duplicate or delete.
+- **Projects and export:** projects save privately on the device; export JPEG, PNG or WebP to `Pictures/Lumikeep`.
+- **Made for phone and desktop:** a bottom tool dock on phones, a three-column layout on wide windows, light and dark themes, screen-reader names on every control.
+
+## Screenshots
+
+All screenshots use the app's built-in sample image.
+
+### Connect the AI you already use
+
+| Pick a service | Add your key and model |
+| --- | --- |
+| ![Settings: OpenAI, Anthropic, Google Gemini, OpenRouter, other provider, self-hosted gateway, on-device only](docs/images/android-settings.png) | ![Anthropic key field, Claude model chips and a free model ID box](docs/images/android-settings-key.png) |
+
+If you paste a key into the wrong provider (for example an OpenRouter key under Anthropic), Lumikeep recognises the key type and offers to file it under the right one.
+
+### Hands-on tools and full transparency
+
+| Effects | Layers | What the AI sees |
+| --- | --- | --- |
+| ![Effects panel: sharpen, blur, reduce noise](docs/images/android-effects.png) | ![Layers: style, edits and protected original](docs/images/android-layers.png) | ![On-device understanding text and the exact request text, with zero images attached](docs/images/android-ai-sees.png) |
+
+### Dark mode
+
+| Home | Editor |
+| --- | --- |
+| ![Home in dark mode](docs/images/android-home-dark.png) | ![Editor in dark mode](docs/images/android-editor-dark.png) |
+
+### Windows
+
+![Lumikeep on Windows: tools on the left, photo in the centre, layers and the assistant on the right](docs/images/windows-editor.png)
+
+## Download and install
+
+### Android 7.0 (API 24) or newer
+
+1. Download **[Lumikeep-1.0.0-Android.apk](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Android.apk)** on your phone.
+2. Open it and allow your browser or file manager to install unknown apps when Android asks.
+3. Open **Lumikeep** and tap **Try a sample** or **Open photo**.
+
+The APK is not on Google Play and is signed with a development key, so Play Protect may show a warning. If you prefer, build it yourself from source (below).
+
+### Windows 10 (1809) or Windows 11, x64
+
+1. Download **[Lumikeep-1.0.0-Windows-x64.zip](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Windows-x64.zip)**.
+2. Extract **the whole folder** to a place you will keep.
+3. Run **Lumikeep.App.exe**.
+
+The package is self-contained: you do not need .NET installed. It is unsigned, so Windows SmartScreen may ask you to confirm with **More info → Run anyway**.
+
+Compare file hashes with [Lumikeep-1.0.0-SHA256.txt](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-SHA256.txt):
+
+~~~powershell
+Get-FileHash .\Lumikeep-1.0.0-Windows-x64.zip -Algorithm SHA256
+~~~
+
+## Connect an AI service
+
+Open **Settings → AI service**, pick a provider, paste your API key and choose a model. Keys are stored in Android Keystore or Windows DPAPI secure storage, are never shown again after saving, and are sent only to the provider you picked.
+
+| Service | Where to get a key | Notes |
+| --- | --- | --- |
+| **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | Suggested models are listed; type any model ID your account can use. Billed to your OpenAI account. |
+| **Anthropic (Claude)** | [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys) | Uses the native Messages API. Defaults to Claude Opus 5.5; Sonnet 5.5 and Haiku 5.5 are one tap away. |
+| **Google Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | Uses Gemini's OpenAI-compatible endpoint. |
+| **OpenRouter** | [openrouter.ai/keys](https://openrouter.ai/keys) | Free models only, with automatic failover to the next free model. |
+| **Other provider** | your provider | Any OpenAI-compatible base URL (HTTPS, or HTTP to a local address such as Ollama on `localhost`). |
+| **Self-hosted gateway** | the `gateway/` folder | Keeps the key on your own server; accepts text only. |
+| **On-device only** | none | Handles common edits with no network. The **Never use online AI** switch locks the app to this mode. |
+
+If a service is not set up yet, the request never leaves the device and the on-device assistant answers instead.
+
+## Privacy
+
+- Photos, thumbnails, masks and file paths are never sent anywhere. Only text goes to the AI service you choose, and only when you send a message.
+- No account, analytics, ads or telemetry.
+- Projects are stored in the app's private storage; exports go to `Pictures/Lumikeep`.
+- Your API provider's own terms apply to the text you send them. Avoid typing information you would not share with that provider.
+
+## Build from source
+
+### Prerequisites
+
+- **.NET 10 SDK** with the MAUI workload: `dotnet workload install maui`
+- **Android:** the Android SDK (API 36) via Visual Studio or Android Studio, and an emulator or a phone with USB debugging.
+- **Windows:** Windows 10 1809+ with the Windows App SDK (installed with the MAUI workload).
+
+### Clone, test, run
+
+~~~powershell
+git clone https://github.com/Anantha-Gokula-Raman-J/Lumikeep.git
+cd Lumikeep
+dotnet test tests/Lumikeep.Core.Tests
+dotnet build src/Lumikeep.App -f net10.0-android -t:Run
+dotnet build src/Lumikeep.App -f net10.0-windows10.0.19041.0 -t:Run
+~~~
+
+### Release builds
+
+~~~powershell
+# Android APK (signed with the debug key unless you configure your own keystore)
+dotnet publish src/Lumikeep.App -f net10.0-android -c Release -p:AndroidPackageFormat=apk -o dist/android
+
+# Windows, unpackaged and self-contained
+dotnet publish src/Lumikeep.App -f net10.0-windows10.0.19041.0 -c Release -p:RuntimeIdentifierOverride=win-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -o dist/windows
+~~~
+
+### Optional gateway
+
+~~~powershell
+$env:Gateway__Mode = "Mock"
+dotnet run --project gateway/src/AiImageStudio.Gateway --launch-profile http
+dotnet test gateway/tests/AiImageStudio.Gateway.Tests
+~~~
+
+For live models, set `Gateway:OpenRouterApiKey` and `Gateway:Mode=Live` with `dotnet user-secrets`. The Android emulator reaches the gateway at `http://10.0.2.2:5296`.
+
+## Tests
+
+The core library has **144 xUnit tests**, and the gateway has 32 more. They cover:
+
+- the editing engine and every command's validation;
+- the privacy guard against image bytes, base64, URIs, paths and forged content blocks;
+- each AI transport's exact request shape, error mapping and failover (with a local fake HTTP handler, so no network or key is needed);
+- settings migration and key handling;
+- the full chat loop from request to accepted edit.
+
+The provider, transport and factory code has 100% line coverage.
+
+~~~powershell
+dotnet test tests/Lumikeep.Core.Tests --collect:"XPlat Code Coverage"
+~~~
+
+Optional live tests against real models only call a model when you set `LUMIKEEP_LIVE=1` and configure a key.
+
+## Project structure
+
+~~~text
+src/
+  Lumikeep.Core/     Engine (SkiaSharp ops), Analysis, Document, Commands, Ai (transports, planner, privacy guard), Storage, Settings
+  Lumikeep.Vision/   YuNet face detector on ONNX Runtime
+  Lumikeep.App/      .NET MAUI app: Home, Editor, Chat, Settings, theme and platform services
+tests/               xUnit tests for Lumikeep.Core
+gateway/             Optional ASP.NET Core text-only gateway and its tests
+specs/               Module specs: entry points, data flows, edge cases, history
+docs/                README images and demo video
+.claude/             Agents and skills used to design, build, audit and test the app
+~~~
+
+## How it works under the hood
+
+~~~text
+ Photo (stays on device)
+   │  ImageAnalyzer + YuNet faces          DocumentState.DescribeForAi()
+   ▼                                        ▼
+ "size 1200x900; landscape; exposure balanced; warm cast; subject 4% middle left; …"  + layer list
+   │
+   ├─► PrivacyGuard: blocks image bytes, base64, data/file/content URIs, local paths, image content blocks
+   ▼
+ AI service (text only): OpenAI │ Claude │ Gemini │ OpenRouter │ OpenAI-compatible │ gateway │ on-device planner
+   │  tool calls, e.g. adjust_exposure{stops:0.4}, replace_background{mode:"blur"}
+   ▼
+ CommandRegistry.Validate ─► EditorController.ExecuteAsync (on device) ─► "Keep the AI changes?"  Accept / Reject
+~~~
+
+Before changing code, read [CLAUDE.md](CLAUDE.md) and the [specification index](specs/index.md).
+
+## Current scope and limitations
+
+- Android and Windows only; no iOS, macOS or web build yet.
+- Styles, subject selection and object erase are on-device image processing, not generative AI. They work well for simple backgrounds and approximate harder ones. Lumikeep does not generate new images.
+- Online assistant quality depends on the model you choose. The on-device assistant understands common requests only.
+- Release builds are not store-signed; see the install notes above.
+
+## Contributing
+
+Bug reports, documentation fixes and focused pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Never include API keys or personal photos in issues or screenshots.
+
+## License
+
+Lumikeep is available under the [MIT License](LICENSE). It uses only MIT and Apache-2.0 components: .NET MAUI, SkiaSharp, ONNX Runtime, the YuNet face model (MIT) and Open Sans (Apache-2.0). Design tokens are adapted from Astryx (MIT). See [third-party notices](THIRD_PARTY_NOTICES.md).

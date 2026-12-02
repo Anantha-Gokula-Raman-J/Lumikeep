@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Lumikeep.App/Lumikeep.App.csproj" />
+    <Project Path="src/Lumikeep.Core/Lumikeep.Core.csproj" />
+    <Project Path="src/Lumikeep.Vision/Lumikeep.Vision.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Lumikeep.Core.Tests/Lumikeep.Core.Tests.csproj" />
+  </Folder>
+</Solution>

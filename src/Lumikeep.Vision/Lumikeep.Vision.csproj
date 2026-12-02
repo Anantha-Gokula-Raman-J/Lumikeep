@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Lumikeep.Vision</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- ONNX Runtime: MIT license. Runs the YuNet face model (MIT) on the device; no network use. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Lumikeep.Core\Lumikeep.Core.csproj" />
+  </ItemGroup>
+</Project>
