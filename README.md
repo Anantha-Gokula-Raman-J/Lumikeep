@@ -12,15 +12,27 @@ The AI never sees your photo. Lumikeep analyses the image on the device and send
 
 | Home | Describe an edit | Keep or reject |
 | --- | --- | --- |
-| ![Lumikeep Home: open a photo, AI assistant status, how privacy works](docs/images/android-home.png) | ![The assistant ran two edit steps on the device and asks to keep the changes](docs/images/android-chat.png) | ![A watercolor style added as a new layer above the untouched original](docs/images/android-style.png) |
+| ![Lumikeep Home: open a photo, AI assistant status, how privacy works](docs/images/android-home.png) | ![The assistant ran auto enhance, vibrance and contrast on an aerial forest photo and asks to keep the changes](docs/images/android-chat.png) | ![The assistant ran auto enhance, vibrance, sharpen and a soft vignette on a cat photo](docs/images/android-chat-cat.png) |
+
+## Before and after
+
+Each result below came from one sentence typed into the app, using the on-device assistant with no network. The photos were exported from the Android app exactly as it rendered them.
+
+**"enhance it, boost the vibrance and add more contrast"**
+
+![Aerial forest road, before and after: the dull, hazy original becomes crisp, with saturated pink and orange trees and a bright road](docs/images/before-after-road.jpg)
+
+**"enhance it, boost the vibrance, make it sharper and add a soft vignette"**
+
+![Grey cat in grass, before and after: brighter fur, sharper whiskers and eyes, deeper green grass and a soft dark edge](docs/images/before-after-cat.jpg)
 
 ## See it in action
 
-A 48-second run on an Android phone, using the built-in sample photo and the on-device assistant:
+A run on an Android phone with the on-device assistant: type a request, watch the steps run, compare with the original, accept, check the layers and export.
 
-![Lumikeep demo: describe an edit, accept it, add a watercolor style, compare with the original](docs/media/lumikeep-demo.gif)
+![Lumikeep demo: describe an edit to an aerial forest photo, compare with the original, accept and export](docs/media/lumikeep-demo.gif)
 
-▶ [Watch the full-quality MP4](docs/media/lumikeep-demo.mp4) (sped up while the on-device steps run).
+▶ [Watch the full-quality MP4](docs/media/lumikeep-demo.mp4) (the on-device processing is shown at 5x speed).
 
 ## Why Lumikeep?
 
@@ -49,7 +61,7 @@ A **What the AI sees** button in the chat shows the exact text that was sent, so
 
 ## Screenshots
 
-All screenshots use the app's built-in sample image.
+Screenshots show the Android 17 emulator and Windows 11, editing public-domain (CC0) photos; see [photo credits](#photo-credits).
 
 ### Connect the AI you already use
 
@@ -63,17 +75,17 @@ If you paste a key into the wrong provider (for example an OpenRouter key under 
 
 | Effects | Layers | What the AI sees |
 | --- | --- | --- |
-| ![Effects panel: sharpen, blur, reduce noise](docs/images/android-effects.png) | ![Layers: style, edits and protected original](docs/images/android-layers.png) | ![On-device understanding text and the exact request text, with zero images attached](docs/images/android-ai-sees.png) |
+| ![Effects panel: sharpen, blur, reduce noise, below the edited cat photo](docs/images/android-effects.png) | ![Layers: the AI's edits on their own layer above the protected original](docs/images/android-layers.png) | ![On-device understanding text and the exact request text, with zero images attached](docs/images/android-ai-sees.png) |
 
 ### Dark mode
 
 | Home | Editor |
 | --- | --- |
-| ![Home in dark mode](docs/images/android-home-dark.png) | ![Editor in dark mode](docs/images/android-editor-dark.png) |
+| ![Home in dark mode with recent projects](docs/images/android-home-dark.png) | ![Editor in dark mode with the Light panel](docs/images/android-editor-dark.png) |
 
 ### Windows
 
-![Lumikeep on Windows: tools on the left, photo in the centre, layers and the assistant on the right](docs/images/windows-editor.png)
+![Lumikeep on Windows: tools on the left, the edited forest photo in the centre, layers and the assistant on the right](docs/images/windows-editor.png)
 
 ## Download and install
 
@@ -213,7 +225,8 @@ Before changing code, read [CLAUDE.md](CLAUDE.md) and the [specification index](
 ## Current scope and limitations
 
 - Android and Windows only; no iOS, macOS or web build yet.
-- Styles, subject selection and object erase are on-device image processing, not generative AI. They work well for simple backgrounds and approximate harder ones. Lumikeep does not generate new images.
+- Styles, subject selection and object erase are on-device image processing, not generative AI. Light and colour edits work well on real photos. Subject selection works best on plain backgrounds and can cut into the subject on busy ones, and the artistic styles suit some photos far better than others. Lumikeep does not generate new images.
+- The on-device scene summary is heuristic and can misread a scene (for example, warm-toned foliage or fur read as skin). It only guides the assistant's choice of values; nothing is applied until you accept.
 - Online assistant quality depends on the model you choose. The on-device assistant understands common requests only.
 - Release builds are not store-signed; see the install notes above.
 
@@ -224,3 +237,11 @@ Bug reports, documentation fixes and focused pull requests are welcome. See [CON
 ## License
 
 Lumikeep is available under the [MIT License](LICENSE). It uses only MIT and Apache-2.0 components: .NET MAUI, SkiaSharp, ONNX Runtime, the YuNet face model (MIT) and Open Sans (Apache-2.0). Design tokens are adapted from Astryx (MIT). See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+### Photo credits
+
+The photos in the screenshots, before-and-after images and demo are public domain (CC0 1.0), from Wikimedia Commons. They are not part of the app.
+
+- [Road by a colorful forest](https://commons.wikimedia.org/wiki/File:Road_by_a_colorful_forest_(Unsplash).jpg) by Blake Wheeler (blakesox), via Unsplash.
+- [Domestic shorthair cat portrait in grass](https://commons.wikimedia.org/wiki/File:Domestic_shorthair_cat_portrait_in_grass.jpg) by Marko Milivojevic, via Pixnio.
+- [Yangdong Village 02](https://commons.wikimedia.org/wiki/File:Yangdong_Village_02.jpg) by Bernard Gagnon (a recent-project thumbnail in the dark-mode home screenshot).
