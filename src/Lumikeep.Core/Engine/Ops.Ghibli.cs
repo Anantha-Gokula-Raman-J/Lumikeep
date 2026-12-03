@@ -17,6 +17,9 @@ public sealed record PortraitParse(int Width, int Height, Mask Subject, bool Pla
 
     /// <summary>Name of the face model that supplied <see cref="Face"/>, or null when the points were estimated or supplied.</summary>
     public string? FaceModel { get; init; }
+
+    /// <summary>A face model is installed and ran on this image (so an empty <see cref="Faces"/> means it found none).</summary>
+    public bool FaceModelRan { get; init; }
 }
 
 /// <summary>Region classes used by the cel-anime style.</summary>
@@ -100,11 +103,13 @@ public static partial class Ops
         layout ??= DetectPortraitLayout(subjMask);
         IReadOnlyList<DetectedFace> faces = [];
         string? faceModel = null;
+        bool modelRan = false;
         if (face is null)
         {
             var detected = FaceDetection.TryDetect(w);
             if (detected is not null)
             {
+                modelRan = true;
                 // A face model is installed and ran: trust it (no face found means none is drawn).
                 faces = detected;
                 var main = PickMainFace(detected, layout);
@@ -115,7 +120,7 @@ public static partial class Ops
         bool mono = MeanSaturation(w) < 0.1;
         var labels = layout is not null ? PortraitRegions(smooth, L, sm, W, H, layout, mono) : ColorRegions(sm);
         labels = ModeFilter(labels, W, H, 5, Math.Max(1.5, side / 400.0));
-        return new PortraitParse(W, H, subjMask, plain, mono, layout, face, labels, L) { Faces = faces, FaceModel = faceModel };
+        return new PortraitParse(W, H, subjMask, plain, mono, layout, face, labels, L) { Faces = faces, FaceModel = faceModel, FaceModelRan = modelRan };
     }
 
     /// <summary>The face to stylise: inside the portrait head when there is one, else the largest face of reasonable size.</summary>

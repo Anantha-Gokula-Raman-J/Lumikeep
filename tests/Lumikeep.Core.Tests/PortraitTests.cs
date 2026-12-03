@@ -52,6 +52,40 @@ public class PortraitTests
         Assert.Contains(CelRegion.Clothes, parse.Regions);
     }
 
+    /// <summary><see cref="GreyPortrait"/> recoloured: head and neck in <paramref name="head"/>, a light green wall behind, dark body.</summary>
+    internal static Raster ColorPortrait(Rgba head)
+    {
+        var g = GreyPortrait();
+        var p = (byte[])g.Pixels.Clone();
+        for (int i = 0; i < p.Length; i += 4)
+        {
+            var (r, gg, b) = p[i] switch
+            {
+                228 => ((byte)185, (byte)215, (byte)140), // wall becomes light green
+                172 => (head.R, head.G, head.B),           // face and neck
+                _ => (p[i], p[i + 1], p[i + 2]),
+            };
+            p[i] = r; p[i + 1] = gg; p[i + 2] = b;
+        }
+        return new Raster(g.Width, g.Height, p);
+    }
+
+    [Fact]
+    public void A_head_shaped_silhouette_without_skin_is_not_a_person()
+    {
+        // A grey cat or a rounded roof gives the same silhouette as a person; without skin in the "head" it is not one.
+        var fur = ImageAnalyzer.Analyze(ColorPortrait(new Rgba(150, 150, 158))).ToAiText();
+        Assert.DoesNotContain("portrait / people", fur);
+        Assert.DoesNotContain("head-and-shoulders portrait", fur);
+        Assert.DoesNotContain("(estimated)", fur);
+        Assert.Contains("no head-and-shoulders shape found", fur);
+
+        var skinSrc = ColorPortrait(new Rgba(214, 168, 140));
+        var skin = ImageAnalyzer.Analyze(skinSrc).ToAiText();
+        Assert.True(skin.Contains("scene guess: portrait / people"), $"layout {Ops.ParsePortrait(skinSrc).Layout}; {skin}");
+        Assert.Contains("head-and-shoulders portrait", skin);
+    }
+
     [Fact]
     public void Landscape_shapes_are_not_reported_as_portraits()
     {

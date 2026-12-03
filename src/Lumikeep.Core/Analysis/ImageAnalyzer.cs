@@ -51,7 +51,7 @@ public sealed record ImageAnalysis
         sb.Append($"Focus: {Focus}; noise: {Noise}. ");
         sb.Append($"Likely subject: {P(SubjectCoverage)} of the frame, {SubjectPosition}. ");
         if (ColorLevel.StartsWith("black-and-white")) sb.Append("Colour-based skin/sky/greenery detection skipped (no colour).");
-        else         sb.Append($"Skin tones {P(SkinShare)}, sky-like area {P(SkyShare)}, greenery {P(GreeneryShare)}.");
+        else         sb.Append($"Skin-like colours {P(SkinShare)} (colour only, not a person count), sky-like area {P(SkyShare)}, greenery {P(GreeneryShare)}.");
         if (Structure.Count > 0) sb.Append(" Structure: ").Append(string.Join("; ", Structure)).Append('.');
         if (Suggestions.Count > 0) sb.Append(" On-device suggestions: ").Append(string.Join("; ", Suggestions)).Append('.');
         return sb.ToString();
@@ -145,15 +145,17 @@ public static class ImageAnalyzer
         string position = SubjectPosition(mask);
 
         double skinShare = (double)skin / n, greenShare = (double)green / n, skyShare = topCount == 0 || mono ? 0 : (double)skyTop / topCount;
-        var structure = DescribeStructure(r, out bool person, out double personShare);
+        var structure = DescribeStructure(r, out bool person, out double personShare, out bool faceModelRan);
         if (person) coverage = personShare; // the portrait mask includes a body that touches the frame
 
         string scene;
         if (!person && satMean < 0.08 && std > 0.3 && mean > 0.55 && coverage < 0.1) scene = "document or text on paper";
         else if (mean < 0.22 && highlightClip < 0.05) scene = "night or low-light";
-        else if (person || (skinShare > 0.08 && coverage is > 0.12 and < 0.75)) scene = mono ? "portrait / people (black-and-white)" : "portrait / people";
-        else if (skyShare > 0.35 || greenShare > 0.3) scene = "outdoor landscape";
-        else if (coverage is > 0.08 and < 0.5) scene = "object or product with a distinct subject";
+        // Skin-coloured pixels alone (wood, coffee, fur, autumn leaves, roofs) are not people; that guess is only
+        // used when no face model ran. With a model, people need a face it found or a head-and-shoulders shape it confirmed.
+        else if (person || (!faceModelRan && skinShare > 0.08 && coverage is > 0.12 and < 0.75)) scene = mono ? "portrait / people (black-and-white)" : "portrait / people";
+        else if (skyShare > 0.35 || (greenShare > 0.3 && coverage < 0.25)) scene = "outdoor landscape"; // a big subject on grass is the subject
+        else if (coverage is > 0.08 and < 0.5) scene = "distinct main subject (object, animal or product)";
         else scene = "general photo";
 
         var dominant = colorBuckets
@@ -188,14 +190,17 @@ public static class ImageAnalyzer
     }
 
     /// <summary>Layout, face, regions, background and light in words, from <c>Ops.ParsePortrait</c>. No pixels leave this method.</summary>
-    private static List<string> DescribeStructure(Raster r, out bool person, out double subjectShare)
+    private static List<string> DescribeStructure(Raster r, out bool person, out double subjectShare, out bool faceModelRan)
     {
         static string P(double v) => (v * 100).ToString("0", CultureInfo.InvariantCulture) + "%";
         var parse = Ops.ParsePortrait(r);
         int W = parse.Width, H = parse.Height, n = W * H;
         var px = r.Pixels; var L = parse.Luma; var reg = parse.Regions;
         var outList = new List<string>();
-        person = parse.Layout is not null || parse.Faces.Any(f => f.Width >= 0.04);
+        faceModelRan = parse.FaceModelRan;
+        bool sizedFace = parse.Faces.Any(f => f.Width >= 0.04);
+        var layout = ConfirmedLayout(parse, r, sizedFace);
+        person = layout is not null || sizedFace;
 
         static string Tone(double l) => l < 0.25 ? "dark" : l < 0.6 ? "mid-tone" : "light";
         string Describe(CelRegion c, out double share)
@@ -216,7 +221,7 @@ public static class ImageAnalyzer
             ? $"plain {bgWords} backdrop behind the subject ({P(bgShare)} of frame, easy to replace)"
             : $"detailed background ({P(bgShare)} of frame)");
 
-        if (parse.Layout is { } lay)
+        if (layout is { } lay)
         {
             double hc = (lay.HeadLeft + lay.HeadRight) / 2;
             string where = hc < 0.4 ? "left" : hc > 0.6 ? "right" : "centre";
@@ -236,16 +241,17 @@ public static class ImageAnalyzer
         else outList.Add("no head-and-shoulders shape found");
 
         if (parse.FaceModel is not null || parse.Faces.Count > 0) outList.Add(DescribeFaces(parse));
-        else if (parse.Face is null && FaceDetection.Detector is not null) outList.Add("no faces found by the on-device face model");
+        else if (parse.FaceModelRan) outList.Add("no faces found by the on-device face model");
 
-        if (parse.Face is { } f)
+        // An estimated face only exists because of a silhouette; drop it when that silhouette was not confirmed.
+        if (parse.Face is { } f && (parse.FaceModel is not null || layout is not null))
         {
             double eyeY = (f.LeftEyeY + f.RightEyeY) / 2, spacing = f.RightEyeX - f.LeftEyeX;
             // Light direction: compare the two halves of the face either side of the nose.
             double left = 0, right = 0; int ln = 0, rn = 0;
             double fx0 = f.LeftEyeX - spacing * 0.6, fx1 = f.RightEyeX + spacing * 0.6;
             double fy0 = eyeY - spacing * 0.3, fy1 = (f.MouthLeftY + f.MouthRightY) / 2;
-            bool useRegions = parse.Layout is not null;
+            bool useRegions = layout is not null;
             for (int y = (int)(fy0 * H); y < (int)(fy1 * H); y++)
                 for (int x = (int)(fx0 * W); x < (int)(fx1 * W); x++)
                 {
@@ -261,11 +267,37 @@ public static class ImageAnalyzer
         return outList;
     }
 
+    /// <summary>
+    /// The silhouette's head-and-shoulders layout, only when it plausibly is a person. A silhouette alone matches animals,
+    /// houses and trees, so: the head must be narrower than 60 % of the frame, and either the face model found a face
+    /// (when it ran), or — without a model — the head area of a colour photo must be mostly skin-coloured.
+    /// </summary>
+    private static PortraitLayout? ConfirmedLayout(PortraitParse parse, Raster r, bool sizedFace)
+    {
+        if (parse.Layout is not { } lay || lay.HeadWidth > 0.6) return null;
+        if (parse.FaceModelRan) return sizedFace ? lay : null;
+        if (parse.Monochrome) return lay; // no colour to check; keep the shape
+        int W = r.Width, H = r.Height, skin = 0, cnt = 0;
+        int x0 = (int)(lay.HeadLeft * W), x1 = (int)(lay.HeadRight * W);
+        int y0 = (int)(lay.HeadTop * H), y1 = (int)(lay.ShoulderY * H);
+        var px = r.Pixels;
+        for (int y = Math.Max(0, y0); y < Math.Min(H, y1); y++)
+            for (int x = Math.Max(0, x0); x < Math.Min(W, x1); x++)
+            {
+                int i = (y * W + x) * 4;
+                if (px[i + 3] < 128) continue;
+                cnt++;
+                if (IsSkin(px[i], px[i + 1], px[i + 2])) skin++;
+            }
+        return cnt > 0 && (double)skin / cnt >= 0.15 ? lay : null;
+    }
+
     /// <summary>Faces from the on-device face model in words: count, where, how big, tilt and turn. Positions only — no pixels.</summary>
     private static string DescribeFaces(PortraitParse parse)
     {
         static string P(double v) => (v * 100).ToString("0", CultureInfo.InvariantCulture) + "%";
-        var faces = parse.Faces.Where(f => f.Width >= 0.015).ToList();
+        // Tiny, low-confidence hits are usually texture (flowers, foliage); keep small faces only when the model is sure.
+        var faces = parse.Faces.Where(f => f.Width >= 0.015 && (f.Width >= 0.04 || f.Score >= 0.8)).ToList();
         string model = parse.FaceModel ?? FaceDetection.Detector?.Name ?? "face model";
         if (faces.Count == 0) return $"no faces found by the on-device face model ({model})";
         int W = parse.Width, H = parse.Height;

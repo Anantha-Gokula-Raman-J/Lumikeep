@@ -226,7 +226,7 @@ Before changing code, read [CLAUDE.md](CLAUDE.md) and the [specification index](
 
 - Android and Windows only; no iOS, macOS or web build yet.
 - Styles, subject selection and object erase are on-device image processing, not generative AI. Light and colour edits work well on real photos. Subject selection works best on plain backgrounds and can cut into the subject on busy ones, and the artistic styles suit some photos far better than others. Lumikeep does not generate new images.
-- The on-device scene summary is heuristic and can misread a scene (for example, warm-toned foliage or fur read as skin). It only guides the assistant's choice of values; nothing is applied until you accept.
+- The on-device scene summary is heuristic. It only reports people when the face model finds a face, but its other guesses (landscape, object, general photo) can be off. It only guides the assistant's choice of values; nothing is applied until you accept.
 - Online assistant quality depends on the model you choose. The on-device assistant understands common requests only.
 - Release builds are not store-signed; see the install notes above.
 

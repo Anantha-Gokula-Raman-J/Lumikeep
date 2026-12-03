@@ -22,7 +22,7 @@ Pure pixel engine. `Raster` buffers are never mutated after creation; every `Ops
 | `Inpaint(r, mask)` | `Ops.Smart.cs:188` | erase object, blur-background prefill |
 | `Stylize(r, style, strength)` | `Ops.Smart.cs:279` | 9 on-device styles in `Styles` |
 | `CelAnime(r, layout?, face?)` | `Ops.Ghibli.cs:34` | `anime_painting` style ("Ghibli-like" requests): cel regions, ink, anime eyes, painted sky |
-| `ParsePortrait(r)` → `PortraitParse` | `Ops.Ghibli.cs:88` | on-device subject, plain-background test, layout, face points (face model first, else estimate), all model faces (`Faces`, `FaceModel`), region map (style + analyzer) |
+| `ParsePortrait(r)` → `PortraitParse` | `Ops.Ghibli.cs:88` | on-device subject, plain-background test, layout, face points (face model first, else estimate), all model faces (`Faces`, `FaceModel`, `FaceModelRan` = the model ran, so an empty `Faces` means none), region map (style + analyzer) |
 | `FaceDetection.Detector` / `TryDetect(r)` / `IFaceDetector` | `FaceDetection.cs:21` | optional on-device face model installed by the app (YuNet in `src/Lumikeep.Vision`); null result = not installed or failed |
 | `PickMainFace(faces, layout)` | `Ops.Ghibli.cs:122` | face inside the portrait head, else the largest (width ≥ 4 %) |
 | `DetectPortraitLayout(mask)` | `Ops.Ghibli.cs:137` | head-and-shoulders from silhouette width profile (needs a neck) |
@@ -79,3 +79,4 @@ Pure pixel engine. `Raster` buffers are never mutated after creation; every `Ops
 | 2026-12-02 | no-vcs | anime_painting style, Kuwahara, PosterizeLuma, PortraitSubjectMask; cartoon/watercolor/pop/oil use luma posterise | `Stylize`, `Cartoon`, `Watercolor`, new Ops.Anime.cs |
 | 2026-12-02 | no-vcs | anime_painting now CelAnime (regions, cel tones, ink, anime eyes, painted sky); ParsePortrait, DetectPortraitLayout, EstimateFaceLandmarks | new Ops.Ghibli.cs, Ops.Face.cs, `Stylize` |
 | 2026-12-02 | no-vcs | Optional on-device face model hook (`IFaceDetector`, `FaceDetection`); ParsePortrait uses model faces first, exposes `Faces`/`FaceModel` | new FaceDetection.cs, `ParsePortrait`, `PickMainFace` |
+| 2026-12-03 | no-vcs | `PortraitParse.FaceModelRan`, so the analyzer can tell "model found no face" from "no model" | `ParsePortrait` |

@@ -89,6 +89,39 @@ public class FaceDetectorTests
     }
 
     [Fact]
+    public void When_the_model_finds_no_face_a_silhouette_or_skin_colours_do_not_make_people()
+    {
+        // Head-and-shoulders silhouette with a skin-coloured head, but the face model ran and found nobody
+        // (an animal, a statue, a house): not a person.
+        var shape = With(new FakeDetector(_ => []), () => ImageAnalyzer.Analyze(PortraitTests.ColorPortrait(new Rgba(214, 168, 140))).ToAiText());
+        Assert.DoesNotContain("portrait / people", shape);
+        Assert.DoesNotContain("head-and-shoulders portrait", shape);
+        Assert.DoesNotContain("(estimated)", shape);
+        Assert.Contains("no faces found by the on-device face model", shape);
+
+        // Mostly skin-coloured pixels (wood, coffee, autumn leaves) with a subject in the middle and no face: not people.
+        var wood = Ops.LinearGradient(400, 300, new Rgba(205, 150, 115), new Rgba(170, 115, 85));
+        var px = wood.Pixels;
+        for (int y = 70; y < 230; y++) for (int x = 110; x < 290; x++) { int i = (y * 400 + x) * 4; px[i] = 60; px[i + 1] = 40; px[i + 2] = 30; }
+        // Without a model this exact image is still guessed as people from skin colour alone (no better signal there).
+        Assert.Contains("portrait / people", ImageAnalyzer.Analyze(wood).ToAiText());
+        var woodText = With(new FakeDetector(_ => []), () => ImageAnalyzer.Analyze(wood).ToAiText());
+        Assert.DoesNotContain("portrait / people", woodText);
+    }
+
+    [Fact]
+    public void A_tiny_low_confidence_face_is_not_reported()
+    {
+        // A 2 %-wide hit at score 0.65 in an aerial photo of flowers is texture, not a person.
+        var src = Ops.LinearGradient(400, 300, new Rgba(90, 120, 60), new Rgba(200, 120, 130));
+        var weak = new DetectedFace(0.2, 0.5, 0.02, 0.04, 0.65, new FaceLandmarks(0.205, 0.51, 0.215, 0.51, 0.21, 0.52, 0.206, 0.53, 0.214, 0.53));
+        var text = With(new FakeDetector(_ => [weak]), () => ImageAnalyzer.Analyze(src).ToAiText());
+        Assert.Contains("no faces found by the on-device face model", text);
+        Assert.DoesNotContain("portrait / people", text);
+        Assert.DoesNotContain("small face", text);
+    }
+
+    [Fact]
     public void Turned_and_tilted_faces_are_described()
     {
         var src = Ops.LinearGradient(400, 400, new Rgba(200, 200, 200), new Rgba(150, 150, 150));
