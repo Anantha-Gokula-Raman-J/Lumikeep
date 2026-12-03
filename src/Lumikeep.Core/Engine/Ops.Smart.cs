@@ -294,15 +294,6 @@ public static partial class Ops
         return Mix(src, outR, strength);
     }
 
-    public static Raster Posterize(Raster r, int levels)
-    {
-        levels = Math.Clamp(levels, 2, 64);
-        double step = 255.0 / (levels - 1);
-        var lut = new byte[256];
-        for (int i = 0; i < 256; i++) lut[i] = C(Math.Round(i / step) * step);
-        return ApplyLut(r, lut);
-    }
-
     public static Raster Pixelate(Raster r, int block)
     {
         var small = Resize(r, Math.Max(1, r.Width / block), Math.Max(1, r.Height / block));

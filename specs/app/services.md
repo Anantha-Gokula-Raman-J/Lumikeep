@@ -7,12 +7,12 @@ Composition root, platform services and the design system. `AppServices` owns on
 ## 2. APIs and Use Cases
 | API | Entry point (file:line) | Use case |
 |---|---|---|
-| `AppServices()` / `InitAsync` / `CurrentTransport` | `AppServices.cs:22` / `:35` / `:43` | composition (installs the lazy YuNet face detector from `Resources/Raw/models`), startup (warms the model off the UI thread), transport choice |
+| `AppServices()` / `InitAsync` / `CurrentTransport` | `AppServices.cs:11` / `:37` / `:45` | composition (installs the lazy YuNet face detector from `Resources/Raw/models`), startup (warms the model off the UI thread), transport choice |
 | `MauiEditorHost.ConfirmAsync` / `SaveExportAsync` | `Platform.cs:31` / `:38` | destructive AI confirm, export |
 | `ExportSaver.SaveAsync` | `Platforms/Android/ExportSaver.Android.cs:10`, `Platforms/Windows/ExportSaver.Windows.cs:6` | write image, return bare file name |
-| `PreferencesStore`, `SecureSecretStore` | `Platform.cs:6`, `:16` | settings backends |
+| `PreferencesStore`, `SecureSecretStore` | `Platform.cs:6`, `:17` | settings backends |
 | `IconButton` | `Kit.cs:9` | round icon over a transparent real `Button` (Invoke pattern, focus, semantics) |
-| `Kit.Chip` / `Action` / `CenterColumn` / `ValueSlider` | `Kit.cs:112` / `:121` / `:140` / `:155` | consistent controls |
+| `Kit.Chip` / `Action` / `CenterColumn` / `ValueSlider` | `Kit.cs:112` / `:121` / `:140` / `:152` | consistent controls |
 | `Tokens.Bind` / `Res` | `Tokens.cs` | light/dark role colours in code |
 | `CrashLog.Write` | `Platforms/Windows/App.xaml.cs` | local-only crash log `%LOCALAPPDATA%\Lumikeep\crash.log` |
 

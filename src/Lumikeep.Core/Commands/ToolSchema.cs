@@ -18,7 +18,6 @@ public abstract record Param(string Name, string Description, bool Required = fa
 
     protected static string? AsString(JsonNode? v) => v switch
     {
-        null => null,
         JsonValue jv when jv.TryGetValue<string>(out var s) => s,
         JsonValue jv => jv.ToJsonString(),
         _ => null,
@@ -33,7 +32,8 @@ public sealed record NumberParam(string Name, string Description, double Min, do
     public override object? Validate(JsonNode? value)
     {
         double d;
-        if (value is JsonValue jv && jv.GetValueKind() == JsonValueKind.Number) d = jv.GetValue<double>();
+        // Read the JSON number text: GetValue<double>() throws for in-memory ints (the app's "Rotate left" button passes -90).
+        if (value is JsonValue jv && jv.GetValueKind() == JsonValueKind.Number) d = double.Parse(jv.ToJsonString(), CultureInfo.InvariantCulture);
         else if (AsString(value) is { } s && double.TryParse(s.Trim().TrimEnd('%', '°'), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)) d = parsed;
         else throw Fail("must be a number");
         if (double.IsNaN(d) || double.IsInfinity(d)) throw Fail("must be a finite number");
@@ -146,7 +146,6 @@ public sealed record TargetParam(string Name, string Description, string[] Keywo
 /// <summary>A command the editor can run, shared by the AI, the manual UI and the offline planner.</summary>
 public sealed record ToolDefinition(
     string Name,
-    string Category,
     string Description,
     Param[] Params,
     bool Destructive = false,

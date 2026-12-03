@@ -76,7 +76,7 @@ public class GatewayTests
         ["messages"] = new JsonArray(
             new JsonObject { ["role"] = "system", ["content"] = "You operate a local image editor via tools." },
             new JsonObject { ["role"] = "user", ["content"] = text }),
-        ["tools"] = new JsonArray(Tool("apply_blur"), Tool("remove_background"), Tool("segment_subject"), Tool("generate_image_variation"), Tool("adjust_brightness"), Tool("apply_color_grade")),
+        ["tools"] = new JsonArray(Tool("apply_blur"), Tool("remove_background"), Tool("segment_subject"), Tool("apply_style"), Tool("adjust_brightness"), Tool("apply_color_grade")),
     };
 
     private static JsonObject Tool(string name) => new()
@@ -128,7 +128,7 @@ public class GatewayTests
         Assert.Equal(HttpStatusCode.OK, status);
         var calls = json["message"]!["tool_calls"]!.AsArray();
         var names = calls.Select(c => c!["function"]!["name"]!.GetValue<string>()).ToList();
-        Assert.Equal(new[] { "segment_subject", "apply_blur", "generate_image_variation" }, names);
+        Assert.Equal(new[] { "segment_subject", "apply_blur", "apply_style" }, names);
         // Arguments are JSON strings (OpenAI format).
         var args = JsonNode.Parse(calls[1]!["function"]!["arguments"]!.GetValue<string>())!;
         Assert.Equal("background", args["target"]!.GetValue<string>());

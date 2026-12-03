@@ -29,9 +29,13 @@ Minimal API. `Mode=Mock` uses a deterministic keyword planner (no key, no networ
 - Error codes: `privacy_violation`, `payload_too_large`, `paid_model_not_allowed`, `quota_exhausted`, `rate_limited`, `invalid_api_key`, `model_timeout`, `empty_response`, `upstream_unavailable`, `unauthorized` (mapped by `ChatTransportBase.MapHttpError` in the app).
 - Gateway total budget 100 s < app timeout 120 s.
 - Run locally for the Android emulator at `http://10.0.2.2:5296`: `$env:Gateway__Mode="Mock"; dotnet run --project gateway/src/AiImageStudio.Gateway --launch-profile http`.
-- Verified end to end with Lumikeep (`tests/.../GatewayE2ETests.cs`, set `LUMIKEEP_GATEWAY_URL`).
+- Verified end to end with Lumikeep (`tests/Lumikeep.Core.Tests/GatewayE2ETests.cs`, gateway hosted in-process).
+- Mock mode returns only plans the app accepts (scenario test runs every mock plan through the app's `CommandRegistry`): styles go to `apply_style` with app style names, "sunset" maps to the `golden_hour` preset, no `target` on whole-subject tools.
+- OpenRouter attribution headers: `X-Title: Lumikeep`, `HTTP-Referer` = the GitHub repository (`GatewayOptions.AppTitle`, `AppReferer`).
+- The app's end-to-end tests host this gateway in-process (`WebApplicationFactory`), so no environment variable or running server is needed.
 
 ## 6. History
 | Date | Commit | Change | Affected methods |
 |---|---|---|---|
 | 2026-12-01 | no-vcs | Imported from TomatoStudio gateway; spec created | all |
+| 2026-12-04 | no-vcs | Mock plans fixed to validate in the app; attribution says Lumikeep; scenario tests for bad requests, limits and upstream failures | `MockUpstream.CompleteAsync`, `GatewayOptions` |

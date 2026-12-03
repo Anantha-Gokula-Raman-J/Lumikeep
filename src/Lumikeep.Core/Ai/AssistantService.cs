@@ -15,11 +15,9 @@ public sealed class ChatEntry
     public string? ToolName { get; init; }
     public bool Ok { get; init; } = true;
     public DateTime Time { get; init; } = DateTime.Now;
-    public bool IsUser => Role == ChatRole.User;
     public bool IsAssistant => Role == ChatRole.Assistant;
     public bool IsStep => Role == ChatRole.Step;
     public bool IsError => Role == ChatRole.Error;
-    public bool IsInfo => Role == ChatRole.Info;
 }
 
 /// <summary>

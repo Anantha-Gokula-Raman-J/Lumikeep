@@ -42,4 +42,4 @@ Tap the input first (the chat box is named `Message`), then `adb shell input tex
 - Crash log: `%LOCALAPPDATA%\Lumikeep\crash.log`.
 
 ## Gateway (for gateway-mode tests)
-`$env:Gateway__Mode="Mock"; dotnet run --project gateway/src/AiImageStudio.Gateway --launch-profile http` (port 5296; emulator uses `http://10.0.2.2:5296`). Then `$env:LUMIKEEP_GATEWAY_URL="http://localhost:5296"; dotnet test tests/Lumikeep.Core.Tests` also runs the end-to-end test.
+`$env:Gateway__Mode="Mock"; dotnet run --project gateway/src/AiImageStudio.Gateway --launch-profile http` (port 5296; emulator uses `http://10.0.2.2:5296`). The gateway end-to-end tests (`GatewayE2ETests`) host the gateway in-process, so plain `dotnet test tests/Lumikeep.Core.Tests` runs them without a server.

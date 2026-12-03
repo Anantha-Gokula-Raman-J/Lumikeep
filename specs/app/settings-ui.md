@@ -8,13 +8,13 @@ Settings in a centred 680 px column with heading-level section labels. **AI serv
 | API | Entry point (file:line) | Use case |
 |---|---|---|
 | `SettingsPage()` | `SettingsPage.cs:46` | build sections |
-| `ProviderRow(p)` | `SettingsPage.cs:215` | one radio row with badge |
-| `Select(mode)` | `SettingsPage.cs:251` | change provider, then sync |
-| `SyncRows` / `SyncDetail` / `SyncModels` | `SettingsPage.cs:262` / `:277` / `:309` | badges, detail boxes, model chips |
-| `SaveModel` / `SaveUrl` | `SettingsPage.cs:334` / `:344` | persist model ID / base URL |
-| `SaveKeyAsync` / `UseDetectedAsync` | `SettingsPage.cs:353` / `:375` | store key; move a key pasted under the wrong provider |
-| `TestAsync` | `SettingsPage.cs:386` | gateway `/health` or a one-message request |
-| `Field(entry)` (internal) | `SettingsPage.cs:197` | bordered input, also used by the editor's text panel |
+| `ProviderRow(p)` | `SettingsPage.cs:218` | one radio row with badge |
+| `Select(mode)` | `SettingsPage.cs:254` | change provider, then sync |
+| `SyncRows` / `SyncDetail` / `SyncModels` | `SettingsPage.cs:265` / `:280` / `:309` | badges, detail boxes, model chips |
+| `SaveModel` / `SaveUrl` | `SettingsPage.cs:337` / `:347` | persist model ID / base URL |
+| `SaveKeyAsync` / `UseDetectedAsync` | `SettingsPage.cs:356` / `:379` | store key; move a key pasted under the wrong provider |
+| `TestAsync` | `SettingsPage.cs:390` | gateway `/health` or a one-message request |
+| `Field(entry)` (internal) | `SettingsPage.cs:201` | bordered input, also used by the editor's text panel |
 
 ## 3. Data Flows
 - Provider: `row tap -> Select -> AppSettings.Update(mode) -> SyncRows -> SyncDetail -> SyncModels`

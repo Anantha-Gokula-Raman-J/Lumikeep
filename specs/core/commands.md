@@ -7,15 +7,15 @@ The single definition of what the editor can do and the single path that runs it
 ## 2. APIs and Use Cases
 | API | Entry point (file:line) | Use case |
 |---|---|---|
-| `ToolCatalog.All` / `ByName` | `ToolCatalog.cs:6` | tool list (analysis, history, adjust, color, detail, transform, smart, text, layers, output) |
-| `ToolDefinition.ToOpenAiTool()` | `ToolSchema.cs:156` | strict JSON schema (`additionalProperties:false`) for the AI |
-| `Param.Validate` (Number/Enum/String/Bool/Target) | `ToolSchema.cs:33`, `:58`, `:78`, `:102`, `:127` | coercion + bounds |
+| `ToolCatalog.All` / `ByName` | `ToolCatalog.cs:14` | tool list (analysis, history, adjust, color, detail, transform, smart, text, layers, output) |
+| `ToolDefinition.ToOpenAiTool()` | `ToolSchema.cs:155` | strict JSON schema (`additionalProperties:false`) for the AI |
+| `Param.Validate` (Number/Enum/String/Bool/Target) | `ToolSchema.cs:13`, `:58`, `:78`, `:102`, `:127` | coercion + bounds |
 | `CommandRegistry.Validate(name, raw, doc)` | `CommandRegistry.cs:28` | validation gate |
 | `CommandRegistry.OpenAiTools()` | `CommandRegistry.cs:26` | tools for transports |
 | `EditorController.ExecuteAsync(name, args, origin, ct)` | `EditorController.cs:116` | every manual and AI edit |
 | `OpenBytesAsync` / `Attach` / `Close` | `EditorController.cs:62` / `:68` / `:77` | open documents |
-| `BeginReview` / `AcceptReview` / `RejectReview` / `HasPendingReview` | `EditorController.cs:89`–`:109` | AI turn review |
-| `RenderCompositeAsync(maxSide)` | `EditorController.cs:499` | canvas preview, analysis |
+| `BeginReview` / `AcceptReview` / `RejectReview` / `HasPendingReview` | `EditorController.cs:89`–`:99` | AI turn review |
+| `RenderCompositeAsync(maxSide)` | `EditorController.cs:517` | canvas preview, analysis |
 | `IEditorHost` | `EditorController.cs:26` | confirm dialog + save export (UI or test fake) |
 
 ## 3. Data Flows
@@ -51,6 +51,8 @@ The single definition of what the editor can do and the single path that runs it
 - Blur radii scale with image size (`ScaleFactor`, `EditorController.cs:335`).
 - Export result carries only a bare file name (privacy guard rejects paths).
 - Adding a tool: follow skill `editor-command-authoring`.
+- Number parameters accept any JSON number kind (an in-memory int from a UI button, a double from the AI); `NumberParam.Validate` parses the JSON text. Earlier the UI's Rotate left/right, Resize and Blur background buttons failed with "not a number".
+- `reorder_layer` cannot move the original photo, and nothing moves below it (`CommandRegistry.CrossValidate`, `EditorController` reorder floor). Hide it with `set_layer_visibility` instead.
 
 ## 6. History
 | Date | Commit | Change | Affected methods |
@@ -58,3 +60,4 @@ The single definition of what the editor can do and the single path that runs it
 | 2026-12-01 | no-vcs | Initial catalog (39 tools), registry and controller | all |
 | 2026-12-01 | no-vcs | `analyze_image` reports real document size | `DispatchAsync` |
 | 2026-12-01 | no-vcs | Whole-photo edits on a cut-out include the replacement background; results name changed layers | `PixelEditAsync` |
+| 2026-12-04 | no-vcs | Int-valued numbers accepted; original photo pinned at the bottom of the layers; unused `ToolDefinition.Category` removed | `NumberParam.Validate`, `CommandRegistry.CrossValidate`, `EditorController.DispatchAsync`, `ToolCatalog.All` |

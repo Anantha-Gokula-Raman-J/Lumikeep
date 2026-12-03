@@ -96,8 +96,11 @@ public sealed class LayersPanel : ContentView
         var row = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
         void Add(View v) { v.Margin = new Thickness(0, 0, 8, 8); FlexLayout.SetShrink(v, 0); row.Children.Add(v); }
         Add(Kit.Chip("Duplicate", async () => await _run("duplicate_layer", EditorPage.Args(("layer_id", layer.Id)))));
-        Add(Kit.Chip("Move up", async () => await _run("reorder_layer", EditorPage.Args(("layer_id", layer.Id), ("direction", "up")))));
-        Add(Kit.Chip("Move down", async () => await _run("reorder_layer", EditorPage.Args(("layer_id", layer.Id), ("direction", "down")))));
+        if (!layer.IsOriginal) // the original stays at the bottom of the stack
+        {
+            Add(Kit.Chip("Move up", async () => await _run("reorder_layer", EditorPage.Args(("layer_id", layer.Id), ("direction", "up")))));
+            Add(Kit.Chip("Move down", async () => await _run("reorder_layer", EditorPage.Args(("layer_id", layer.Id), ("direction", "down")))));
+        }
         Add(Kit.Chip("Rename", async () =>
         {
             var page = Application.Current?.Windows.FirstOrDefault()?.Page;

@@ -12,6 +12,20 @@ public class StorageTests : IDisposable
     public void Dispose() { try { Directory.Delete(_root, true); } catch { } }
 
     [Fact]
+    public async Task A_corrupt_recent_list_shows_an_empty_home_and_the_next_save_repairs_it()
+    {
+        var store = new ProjectStore(_root);
+        var c = TestImages.Controller(out _);
+        await store.SaveAsync(c.Document!);
+        File.WriteAllText(Path.Combine(_root, "projects", "index.json"), "{ half-written json");
+
+        Assert.Empty(await store.RecentAsync()); // Home still opens, just without the list
+
+        await store.SaveAsync(c.Document!);
+        Assert.Single(await store.RecentAsync());
+    }
+
+    [Fact]
     public async Task Project_roundtrips_layers_and_keeps_json_small()
     {
         var c = TestImages.Controller(out _);

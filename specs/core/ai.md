@@ -7,23 +7,23 @@ Turns a chat message into validated local commands. Each round sends **text only
 ## 2. APIs and Use Cases
 | API | Entry point (file:line) | Use case |
 |---|---|---|
-| `AssistantService.SendAsync(text)` | `AssistantService.cs:111` | one user turn (≤ 6 rounds, ≤ 12 tool calls) |
-| `BuildContextAsync()` | `AssistantService.cs:103` | exact system message (also shown in "What the AI sees") |
-| `GetImageUnderstandingAsync()` | `AssistantService.cs:89` | cached per revision |
-| `Entries`, `Running`, `SentPayloadLog`, `Cancel()`, `Clear()` | `AssistantService.cs:59`–`:86` | UI binding, audit |
+| `AssistantService.SendAsync(text)` | `AssistantService.cs:113` | one user turn (≤ 6 rounds, ≤ 12 tool calls) |
+| `BuildContextAsync()` | `AssistantService.cs:105` | exact system message (also shown in "What the AI sees") |
+| `GetImageUnderstandingAsync()` | `AssistantService.cs:91` | cached per revision |
+| `Entries`, `Running`, `SentPayloadLog`, `Cancel()`, `Clear()` | `AssistantService.cs:60`–`:65` | UI binding, audit |
 | `ToolCallParser.Parse(message)` | `ToolCallParser.cs:14` | OpenAI tool_calls; tolerates object args and calls written in content |
-| `OfflinePlanner.CompleteAsync` / `Plan(text)` | `OfflinePlanner.cs:15` / `:81` | offline mode, fallback |
-| `OpenRouterTransport.CompleteAsync` | `ChatTransport.cs:130` | free-only, per-model timeout, failover |
-| `GatewayTransport.CompleteAsync` / `HealthAsync` | `ChatTransport.cs:184` / `:200` | gateway mode, Settings test |
-| `ChatTransportBase.PostJsonAsync` | `ChatTransport.cs:70` | **the only network POST**; runs `PrivacyGuard.AssertTextOnly` |
-| `FailoverPolicy` | `ChatTransport.cs:36` | timeouts 30 s/100 s, 5 attempts, 2 min cooldown, retryable codes |
-| `PrivacyGuard.AssertTextOnly` / `InspectString` | `PrivacyGuard.cs:40` / `:66` | privacy boundary |
-| `AiModels.Defaults` | `AiModels.cs:10` | free model catalog (failover order) |
-| `AiProviders.All` / `For` / `Detect` / `Allows` / `ChatEndpoint` | `AiProviders.cs:25`–`:83` | provider catalog, key-prefix detection, model ID rules, base URL rules |
+| `OfflinePlanner.CompleteAsync` / `Plan(text)` | `OfflinePlanner.cs:15` / `:78` | offline mode, fallback |
+| `OpenRouterTransport.CompleteAsync` | `ChatTransport.cs:132` | free-only, per-model timeout, failover |
+| `GatewayTransport.CompleteAsync` / `HealthAsync` | `ChatTransport.cs:186` / `:202` | gateway mode, Settings test |
+| `ChatTransportBase.PostJsonAsync` | `ChatTransport.cs:72` | **the only network POST**; runs `PrivacyGuard.AssertTextOnly` |
+| `FailoverPolicy` | `ChatTransport.cs:38` | timeouts 30 s/100 s, 5 attempts, 2 min cooldown, retryable codes |
+| `PrivacyGuard.AssertTextOnly` / `InspectString` | `PrivacyGuard.cs:45` / `:79` | privacy boundary |
+| `AiModels.Defaults` | `AiModels.cs:18` | free model catalog (failover order) |
+| `AiProviders.All` / `For` / `Detect` / `Allows` / `ChatEndpoint` | `AiProviders.cs:54`–`:74` | provider catalog, key-prefix detection, model ID rules, base URL rules |
 | `TransportFactory.Current()` / `CurrentModel()` / `Label(s)` | `TransportFactory.cs:13` / `:25` / `:28` | pick the transport per mode; status label "{model} · {provider}" |
 | `OpenAiCompatibleTransport.CompleteAsync` | `DirectTransports.cs:16` | OpenAI / Gemini / custom; Bearer key; `tool_choice: auto` only with tools |
 | `AnthropicTransport.CompleteAsync` | `DirectTransports.cs:63` | Messages API, `max_tokens` 16000, server-side fallbacks on Opus 5.5/Sonnet 5.5/Fable, thinking blocks replayed unchanged |
-| `AssistantService.SetupCodes` | `AssistantService.cs:49` | `api_key_missing`, `custom_endpoint_missing` → on-device answer, nothing sent |
+| `AssistantService.SetupCodes` | `AssistantService.cs:47` | `api_key_missing`, `custom_endpoint_missing` → on-device answer, nothing sent |
 
 ## 3. Data Flows
 - Turn: `ChatPanel.SendAsync -> AssistantService.SendAsync -> PrivacyGuard.InspectString -> BuildContextAsync -> TrimmedHistory -> IChatTransport.CompleteAsync -> ToolCallParser.Parse -> EditorController.BeginReview -> EditorController.ExecuteAsync(origin: Ai) -> history += tool result -> (repeat) -> final assistant text`
@@ -58,6 +58,8 @@ Turns a chat message into validated local commands. Each round sends **text only
 - Anthropic payloads use typed content blocks; the guard allows only text, tool_use, tool_result, thinking, redacted_thinking and blocks `image`, `document` and any `source` key. Provider-returned thinking blocks are skipped only by reference (`opaque` set), so a forged "thinking" block is still inspected.
 - Anthropic `stop_reason: refusal` → `refused` (reported, not retried). Tool ids are sanitised to `[a-zA-Z0-9_-]`; consecutive tool results merge into one user turn.
 - Direct providers use the model the user chose (any valid ID); free-only rules apply to OpenRouter and the gateway only.
+- Offline planner reads "too X" the right way round: "too bright" darkens (sky -> highlights only), "too harsh / too much contrast" lowers contrast, "too saturated / too vivid" lowers saturation, "too warm / too orange" cools and "too cold / too blue" warms (52-phrase scenario theory in `ChatScenarioTests`).
+- `ChatTransportBase.PostJsonAsync` reads the body that `SendAsync` already buffered (`ResponseContentRead`), so the per-model timeout covers the whole response; there is no separate read-timeout path.
 
 ## 6. History
 | Date | Commit | Change | Affected methods |
@@ -68,3 +70,4 @@ Turns a chat message into validated local commands. Each round sends **text only
 | 2026-12-02 | no-vcs | Anime/Ghibli-like requests map to anime_painting (system prompt, planner) | `SystemPrompt`, `OfflinePlanner.Plan` |
 | 2026-12-02 | no-vcs | Prompt describes the cel anime result honestly (no generative model; face keeps photo proportions) | `SystemPrompt` |
 | 2026-12-03 | no-vcs | Direct API keys: OpenAI, Anthropic (native Messages API), Gemini and any OpenAI-compatible provider; provider catalog; transport factory; typed-block privacy guard; missing setup answers on device | `AiProviders`, `TransportFactory`, `OpenAiCompatibleTransport`, `AnthropicTransport`, `PrivacyGuard.AssertTextOnly`, `AssistantService.SendAsync`, `ChatTransportBase.UserMessage` |
+| 2026-12-04 | no-vcs | Planner "too X" phrasing fixed; dead read-timeout branch and unused `ChatEntry.IsUser/IsInfo`, `AiModelInfo.Free` removed; summary reads tool results directly | `OfflinePlanner.Plan`, `OfflinePlanner.Summarize`, `ChatTransportBase.PostJsonAsync`, `ChatEntry` |

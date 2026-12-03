@@ -92,9 +92,8 @@ public abstract class ChatTransportBase(HttpClient http) : IChatTransport
         catch (HttpRequestException ex) { throw new AiException("network", $"Network error: {ex.Message}"); }
         using (resp)
         {
-            string text;
-            try { text = await resp.Content.ReadAsStringAsync(cts.Token); }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new AiException("model_timeout", "The model did not answer in time."); }
+            // SendAsync already buffered the body (ResponseContentRead), so the timeout above covers the whole reply.
+            string text = await resp.Content.ReadAsStringAsync(ct);
             JsonObject? json = null;
             try { json = JsonNode.Parse(text) as JsonObject; } catch { /* non-JSON error page */ }
             if (!resp.IsSuccessStatusCode) throw MapHttpError(resp.StatusCode, json, text);
@@ -179,7 +178,7 @@ public sealed class OpenRouterTransport(HttpClient http, Func<Task<string?>> api
     }
 }
 
-/// <summary>Client for the Lumikeep/TomatoStudio text-only gateway (POST /v1/chat). The gateway holds the key and does failover.</summary>
+/// <summary>Client for the Lumikeep text-only gateway (POST /v1/chat). The gateway holds the key and does failover.</summary>
 public sealed class GatewayTransport(HttpClient http, string baseUrl, string clientId, Func<Task<string?>> token) : ChatTransportBase(http)
 {
     public override string DisplayName => "your gateway";

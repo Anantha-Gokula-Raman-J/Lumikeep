@@ -10,7 +10,7 @@ public static partial class ExportSaver
     public static async partial Task<string> SaveAsync(byte[] bytes, string fileName, string mimeType)
     {
         var context = Platform.AppContext;
-        if (Build.VERSION.SdkInt >= BuildVersionCodes.Q)
+        if (OperatingSystem.IsAndroidVersionAtLeast(29))
         {
             var values = new ContentValues();
             values.Put(MediaStore.IMediaColumns.DisplayName, fileName);

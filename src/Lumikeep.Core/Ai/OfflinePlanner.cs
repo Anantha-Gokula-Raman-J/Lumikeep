@@ -57,12 +57,9 @@ public sealed partial class OfflinePlanner : IChatTransport
         {
             var m = messages[i] as JsonObject;
             if (m?["role"]?.ToString() != "tool") break;
-            try
-            {
-                var r = JsonNode.Parse(m["content"]?.ToString() ?? "{}");
-                results.Insert(0, (r?["ok"]?.GetValue<bool>() ?? false, r?["message"]?.ToString() ?? ""));
-            }
-            catch { results.Insert(0, (false, "unreadable result")); }
+            // Tool results are always CommandResult JSON written by AssistantService.
+            var r = JsonNode.Parse(m["content"]!.ToString());
+            results.Insert(0, (r!["ok"]!.GetValue<bool>(), r["message"]?.ToString() ?? ""));
         }
         int ok = results.Count(r => r.ok);
         string text = ok == results.Count
@@ -164,33 +161,40 @@ public sealed partial class OfflinePlanner : IChatTransport
             if (Has(c, "sharp", "crisp", "clarity", "detail")) { plan.Add(("apply_sharpen", A(("amount", less ? 0.3 : 0.5 + k * 1.5), ("target", target)))); continue; }
             if (Has(c, "blur", "soften", "blurry")) { plan.Add(("apply_blur", A(("radius", 4 + k * 20), ("target", target)))); continue; }
 
-            bool matched = false;
-            if (Has(c, "highlight", "blown", "sky too bright")) { plan.Add(("adjust_highlights", A(("amount", Has(c, "brighten", "boost") ? 0.2 + k * 0.4 : -(0.25 + k * 0.5)), ("target", target)))); matched = true; }
-            if (Has(c, "shadow")) { plan.Add(("adjust_shadows", A(("amount", Has(c, "deepen", "darker", "crush") ? -(0.2 + k * 0.4) : 0.25 + k * 0.5), ("target", target)))); matched = true; }
+            if (Has(c, "highlight", "blown", "sky too bright", "sky is too bright")) { plan.Add(("adjust_highlights", A(("amount", Has(c, "brighten", "boost") ? 0.2 + k * 0.4 : -(0.25 + k * 0.5)), ("target", target)))); }
+            if (Has(c, "shadow")) { plan.Add(("adjust_shadows", A(("amount", Has(c, "deepen", "darker", "crush") ? -(0.2 + k * 0.4) : 0.25 + k * 0.5), ("target", target)))); }
             if (Has(c, "exposure", "overexposed", "underexposed"))
             {
                 double stops = (Has(c, "over", "lower", "reduce", "less", "decrease") ? -1 : 1) * (0.3 + k);
-                plan.Add(("adjust_exposure", A(("stops", Math.Round(stops, 2)), ("target", target)))); matched = true;
+                plan.Add(("adjust_exposure", A(("stops", Math.Round(stops, 2)), ("target", target))));
+            }
+            // "Too X" means less X: "it's too bright" must darken, "too warm" must cool (it used to do the opposite).
+            else if (Has(c, "darker", "darken", "dim", "too bright", "moodier", "moody"))
+            {
+                // "The sky is too bright" is a highlights fix (above), not a darker photo.
+                if (!Has(c, "sky too bright", "sky is too bright")) plan.Add(("adjust_brightness", A(("amount", -(0.1 + k * 0.4)), ("target", target))));
             }
             else if (Has(c, "bright", "lighter", "lighten", "too dark", "dark photo", "more light"))
-            { plan.Add(("adjust_brightness", A(("amount", (less && !Has(c, "too dark") ? -1 : 1) * (0.1 + k * 0.4)), ("target", target)))); matched = true; }
-            else if (Has(c, "darker", "darken", "dim", "too bright", "moodier", "moody"))
-            { plan.Add(("adjust_brightness", A(("amount", -(0.1 + k * 0.4)), ("target", target)))); matched = true; }
+            { plan.Add(("adjust_brightness", A(("amount", (less && !Has(c, "too dark") ? -1 : 1) * (0.1 + k * 0.4)), ("target", target)))); }
             if (Has(c, "contrast", "punch", "pop", "flat"))
-            { plan.Add(("adjust_contrast", A(("amount", (less && !Has(c, "flat") ? -1 : 1) * (0.1 + k * 0.4)), ("target", target)))); matched = true; }
-            if (Has(c, "vibran")) { plan.Add(("adjust_vibrance", A(("amount", (less ? -1 : 1) * (0.2 + k * 0.5)), ("target", target)))); matched = true; }
+            {
+                bool down = (less && !Has(c, "flat")) || Has(c, "too much contrast", "too contrasty", "too harsh", "harsh");
+                plan.Add(("adjust_contrast", A(("amount", (down ? -1 : 1) * (0.1 + k * 0.4)), ("target", target))));
+            }
+            if (Has(c, "vibran")) { plan.Add(("adjust_vibrance", A(("amount", (less ? -1 : 1) * (0.2 + k * 0.5)), ("target", target)))); }
             else if (Has(c, "saturat", "colorful", "colourful", "vivid", "more color", "more colour", "dull", "washed out", "desaturate", "muted"))
             {
-                bool down = less || Has(c, "desaturate", "muted");
-                plan.Add(("adjust_saturation", A(("amount", (down ? -1 : 1) * (0.15 + k * 0.4)), ("target", target)))); matched = true;
+                bool down = less || Has(c, "desaturate", "muted", "too saturated", "oversaturated", "over saturated", "too colorful", "too colourful", "too vivid");
+                plan.Add(("adjust_saturation", A(("amount", (down ? -1 : 1) * (0.15 + k * 0.4)), ("target", target))));
             }
-            if (Has(c, "warm", "golden", "orange", "yellowish"))
-            { plan.Add(("adjust_warmth", A(("amount", (less ? -1 : 1) * (0.15 + k * 0.4)), ("target", target)))); matched = true; }
-            else if (Has(c, "cool", "cold", "colder", "blue tone", "bluish", "too yellow"))
-            { plan.Add(("adjust_warmth", A(("amount", -(0.15 + k * 0.4)), ("target", target)))); matched = true; }
-            if (Has(c, "green tint", "too green")) { plan.Add(("adjust_tint", A(("amount", 0.2 + k * 0.3)))); matched = true; }
-            else if (Has(c, "magenta", "too pink", "too purple")) { plan.Add(("adjust_tint", A(("amount", -(0.2 + k * 0.3))))); matched = true; }
-            _ = matched;
+            bool tooWarm = Has(c, "too warm", "too orange", "too yellow");
+            bool tooCool = Has(c, "too cool", "too cold", "too blue");
+            if (tooCool || (!tooWarm && Has(c, "warm", "golden", "orange", "yellowish")))
+            { plan.Add(("adjust_warmth", A(("amount", (less && !tooCool ? -1 : 1) * (0.15 + k * 0.4)), ("target", target)))); }
+            else if (tooWarm || Has(c, "cool", "cold", "colder", "blue tone", "bluish"))
+            { plan.Add(("adjust_warmth", A(("amount", -(0.15 + k * 0.4)), ("target", target)))); }
+            if (Has(c, "green tint", "too green")) { plan.Add(("adjust_tint", A(("amount", 0.2 + k * 0.3)))); }
+            else if (Has(c, "magenta", "too pink", "too purple")) { plan.Add(("adjust_tint", A(("amount", -(0.2 + k * 0.3))))); }
         }
         return plan;
     }

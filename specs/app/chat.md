@@ -7,10 +7,10 @@ Conversational editing. `ChatPanel`: header ("Assistant", status dot + "{model} 
 ## 2. APIs and Use Cases
 | API | Entry point (file:line) | Use case |
 |---|---|---|
-| `ChatPanel()` | `ChatPanel.cs:31` | build UI, bind `AssistantService.Entries` |
-| `SendAsync(text)` | `ChatPanel.cs:144` | composer / chip → assistant turn |
-| `Refresh` / `RefreshReview` | `ChatPanel.cs:134` / `:140` | mode label, review bar visibility |
-| `ChatTemplateSelector.OnSelectTemplate` | `ChatPanel.cs:165` | bubble per role |
+| `ChatPanel()` | `ChatPanel.cs:12` | build UI, bind `AssistantService.Entries` |
+| `SendAsync(text)` | `ChatPanel.cs:186` | composer / chip → assistant turn |
+| `Refresh` / `RefreshReview` | `ChatPanel.cs:160` / `:182` | mode label, review bar visibility |
+| `ChatTemplateSelector.OnSelectTemplate` | `ChatPanel.cs:207` | bubble per role |
 | `AiContextPage.OnAppearing` | `AiContextPage.cs:71` | load understanding + payload |
 
 ## 3. Data Flows

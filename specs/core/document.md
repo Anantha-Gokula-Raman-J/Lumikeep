@@ -7,14 +7,14 @@ Immutable document model. `Layer` (pixels, opacity, visibility, mask, kind, text
 ## 2. APIs and Use Cases
 | API | Entry point (file:line) | Use case |
 |---|---|---|
-| `ImageDocument.FromImage(raster, name)` | `Document.cs:101` | new document with protected `Original` layer |
-| `Commit(label, next)` | `Document.cs:114` | every undoable edit |
-| `SetTransient(next)` | `Document.cs:124` | selection/rollback without history |
-| `Undo()` / `Redo()` | `Document.cs:130` / `:141` | history |
-| `Restore(label, checkpoint)` | `Document.cs:152` | reject an AI turn as a new undoable step |
+| `ImageDocument.FromImage(raster, name)` | `Document.cs:99` | new document with protected `Original` layer |
+| `Commit(label, next)` | `Document.cs:112` | every undoable edit |
+| `SetTransient(next)` | `Document.cs:122` | selection/rollback without history |
+| `Undo()` / `Redo()` | `Document.cs:128` / `:139` | history |
+| `Restore(label, checkpoint)` | `Document.cs:150` | reject an AI turn as a new undoable step |
 | `DocumentState.DescribeForAi()` | `Document.cs:47` | AI-visible metadata JSON |
 | `ReplaceLayer`, `Find`, `ActiveLayer`, `Original` | `Document.cs:40`, `:37` | controller helpers |
-| `Ids.New(prefix)` | `Document.cs:164` | layer/doc ids |
+| `Ids.New(prefix)` | `Document.cs:162` | layer/doc ids |
 
 ## 3. Data Flows
 - Edit: `EditorController.* -> ImageDocument.Commit -> Bump -> Changed event -> EditorController.DocumentChanged -> EditorPage.OnDocumentChanged`
@@ -38,8 +38,10 @@ Immutable document model. `Layer` (pixels, opacity, visibility, mask, kind, text
 - `DescribeForAi` lists layers top-first and never includes pixels, file names or the photo's name; text layers expose at most 40 chars of their text.
 - `Revision` increments on every change, including transient ones, so the canvas always re-renders.
 - `Layer.WorkingCopyOf` (`params["workingCopyOf"]`) marks the single "Edits" copy above the original.
+- Undo/redo labels are not exposed (`UndoLabel`/`RedoLabel` removed as unused); the result message names the step instead.
 
 ## 6. History
 | Date | Commit | Change | Affected methods |
 |---|---|---|---|
 | 2026-12-01 | no-vcs | Initial document model | all |
+| 2026-12-04 | no-vcs | Unused `UndoLabel`/`RedoLabel` removed | `ImageDocument` |

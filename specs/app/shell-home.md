@@ -10,10 +10,10 @@ App startup and the landing screen. `MauiProgram` registers SkiaSharp and Open S
 | `App.CreateWindow` | `App.xaml.cs:14` | window + title |
 | `App.OnSleep` | `App.xaml.cs:26` | autosave changed document |
 | `AppShell()` routes | `AppShell.xaml.cs` | navigation |
-| `HomePage.OnAppearing` | `HomePage.xaml.cs:26` | first-run `AppServices.InitAsync`, refresh cards |
-| `OpenPhotoAsync(camera)` | `HomePage.xaml.cs:61` | MediaPicker pick/capture → editor |
-| `OpenSampleAsync` / `SampleImage.Create` | `HomePage.xaml.cs:92` / `:142` | procedural sample scene |
-| `OnOpenProject` / `OnDeleteProject` | `HomePage.xaml.cs:115` / `:130` | recent projects |
+| `HomePage.OnAppearing` | `HomePage.xaml.cs:32` | first-run `AppServices.InitAsync`, refresh cards |
+| `OpenPhotoAsync(camera)` | `HomePage.xaml.cs:90` | MediaPicker pick/capture → editor |
+| `OpenSampleAsync` / `SampleImage.Create` | `HomePage.xaml.cs:121` / `:176` | procedural sample scene |
+| `OnOpenProject` / `OnDeleteProject` | `HomePage.xaml.cs:149` / `:164` | recent projects |
 
 ## 3. Data Flows
 - Open: `OpenButton.Clicked -> OpenPhotoAsync -> MediaPicker.PickPhotosAsync -> EditorController.OpenBytesAsync -> Codec.Decode -> AssistantService.Clear -> Shell.GoToAsync("editor")`

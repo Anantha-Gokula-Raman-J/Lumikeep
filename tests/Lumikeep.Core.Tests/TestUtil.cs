@@ -6,6 +6,16 @@ using Lumikeep.Core.Engine;
 
 namespace Lumikeep.Core.Tests;
 
+/// <summary>In-memory preferences and secure storage (the app uses MAUI Preferences and SecureStorage).</summary>
+public sealed class MemoryStore : Settings.IKeyValueStore, Settings.ISecretStore
+{
+    private readonly Dictionary<string, string?> _d = new();
+    public string? Get(string key) => _d.GetValueOrDefault(key);
+    public void Set(string key, string? value) => _d[key] = value;
+    public Task<string?> GetAsync(string key) => Task.FromResult(Get(key));
+    public Task SetAsync(string key, string? value) { Set(key, value); return Task.CompletedTask; }
+}
+
 public sealed class FakeHost : IEditorHost
 {
     public bool ConfirmAnswer { get; set; } = true;

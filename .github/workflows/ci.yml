@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and coverage
+    # SkiaSharp and ONNX Runtime ship native Windows assets with their NuGet packages.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Core tests (engine, commands, AI, privacy, storage)
+        run: dotnet test tests/Lumikeep.Core.Tests --settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory coverage/core --logger "console;verbosity=normal"
+
+      - name: Gateway tests
+        run: dotnet test gateway/tests/AiImageStudio.Gateway.Tests --settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory coverage/gateway --logger "console;verbosity=normal"
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-cobertura
+          path: coverage/**/coverage.cobertura.xml
+          if-no-files-found: warn

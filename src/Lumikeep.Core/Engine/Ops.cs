@@ -246,9 +246,10 @@ public static partial class Ops
 
     internal static int Percentile(int[] hist, long total, double q)
     {
-        long target = (long)(total * q), acc = 0;
-        for (int i = 0; i < hist.Length; i++) { acc += hist[i]; if (acc > target) return i; }
-        return hist.Length - 1;
+        long target = (long)(total * q), acc = hist[0];
+        int i = 0;
+        while (acc <= target && i < hist.Length - 1) acc += hist[++i];
+        return i;
     }
 
     // ---------------- Blur / sharpen ----------------

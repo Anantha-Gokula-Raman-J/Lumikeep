@@ -168,30 +168,26 @@ public sealed class MockUpstream : IChatUpstream
         if (Has("redo")) { yield return ("redo", new JsonObject()); yield break; }
 
         if (Has("remove the background", "remove background", "background removal"))
-            yield return ("remove_background", new JsonObject { ["target"] = "active" });
+            yield return ("remove_background", new JsonObject());
         else if (Has("blur the background", "background blurry", "blurry background", "blur background"))
         {
-            yield return ("segment_subject", new JsonObject { ["target"] = "active" });
+            yield return ("segment_subject", new JsonObject());
             yield return ("apply_blur", new JsonObject { ["radius"] = 8, ["target"] = "background" });
         }
         else if (Has("blur"))
             yield return ("apply_blur", new JsonObject { ["radius"] = 4, ["target"] = "active" });
 
-        if (Has("anime", "watercolor", "watercolour", "cartoon", "sketch", "painting", "illustration"))
+        // Only tools and values the Lumikeep app accepts (its ToolCatalog), so mock replies always validate.
+        if (Has("anime", "ghibli", "watercolor", "watercolour", "cartoon", "sketch", "painting", "illustration"))
         {
-            var style = Has("watercolor", "watercolour") ? "watercolor" : Has("cartoon") ? "cartoon" : Has("sketch") ? "sketch" : Has("painting") && !Has("anime") ? "digital_painting" : "anime";
-            yield return ("generate_image_variation", new JsonObject
-            {
-                ["prompt"] = t,
-                ["style"] = style,
-                ["strength"] = 0.6,
-                ["target"] = "active",
-            });
+            var style = Has("watercolor", "watercolour") ? "watercolor" : Has("cartoon") ? "cartoon" : Has("sketch") ? "sketch"
+                : Has("oil painting") ? "oil_painting" : "anime_painting";
+            yield return ("apply_style", new JsonObject { ["style"] = style, ["strength"] = 0.8 });
         }
         if (Has("sunset", "cinematic", "color grade", "colour grade", "warm", "teal"))
-            yield return ("apply_color_grade", new JsonObject { ["preset"] = Has("sunset", "warm") ? "sunset" : "cinematic", ["intensity"] = 0.7, ["target"] = "active" });
+            yield return ("apply_color_grade", new JsonObject { ["preset"] = Has("sunset", "warm") ? "golden_hour" : "cinematic", ["intensity"] = 0.7, ["target"] = "active" });
         if (Has("brighter", "brighten", "brightness"))
-            yield return ("adjust_brightness", new JsonObject { ["amount"] = Has("darker", "darken") ? -0.2 : 0.2, ["target"] = "active" });
+            yield return ("adjust_brightness", new JsonObject { ["amount"] = 0.2, ["target"] = "active" });
         else if (Has("darker", "darken"))
             yield return ("adjust_brightness", new JsonObject { ["amount"] = -0.2, ["target"] = "active" });
         if (Has("contrast"))
@@ -203,7 +199,7 @@ public sealed class MockUpstream : IChatUpstream
         if (Has("grayscale", "black and white", "monochrome"))
             yield return ("adjust_saturation", new JsonObject { ["amount"] = -1.0, ["target"] = "active" });
         if (Has("remove the person", "remove the object", "erase"))
-            yield return ("inpaint_region", new JsonObject { ["x"] = 0.4, ["y"] = 0.3, ["width"] = 0.2, ["height"] = 0.4, ["target"] = "active" });
+            yield return ("inpaint_region", new JsonObject { ["x"] = 0.4, ["y"] = 0.3, ["width"] = 0.2, ["height"] = 0.4 });
         if (Has("rotate"))
             yield return ("rotate_image", new JsonObject { ["degrees"] = 90 });
         if (Has("flip", "mirror"))

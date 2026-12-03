@@ -7,13 +7,13 @@ The editing workspace, built in C#. **Phone (< 900 px):** top bar, canvas with f
 ## 2. APIs and Use Cases
 | API | Entry point (file:line) | Use case |
 |---|---|---|
-| `EditorPage()` | `EditorPage.cs:47` | builds chrome, panels, dock and rail once |
-| `ApplyLayout` | `EditorPage.cs:197` | switch phone/desktop at 900 px, re-parent views |
-| `ShowCategory` | `EditorPage.cs:287` | dock/rail selection (tap active on phone collapses) |
-| `Run(name, args)` | `EditorPage.cs:382` | the only command call from UI; toast on failure |
-| `RequestRender` | `EditorPage.cs:348` | coalesced composite render (≤ 1600 px phone, 2048 desktop) |
-| `ExportAsync` / `SaveProjectAsync` | `EditorPage.cs:408` / `:396` | export sheet, project save |
-| `SetSelectionMode` / `OnEraseSelectionAsync` | `EditorPage.cs:417` / `:424` | drag-a-box erase → `inpaint_region` |
+| `EditorPage()` | `EditorPage.cs:18` | builds chrome, panels, dock and rail once |
+| `ApplyLayout` | `EditorPage.cs:200` | switch phone/desktop at 900 px, re-parent views |
+| `ShowCategory` | `EditorPage.cs:290` | dock/rail selection (tap active on phone collapses) |
+| `Run(name, args)` | `EditorPage.cs:391` | the only command call from UI; toast on failure |
+| `RequestRender` | `EditorPage.cs:357` | coalesced composite render (≤ 1600 px phone, 2048 desktop) |
+| `ExportAsync` / `SaveProjectAsync` | `EditorPage.cs:417` / `:405` | export sheet, project save |
+| `SetSelectionMode` / `OnEraseSelectionAsync` | `EditorPage.cs:426` / `:433` | drag-a-box erase → `inpaint_region` |
 | Panels: `AdjustPanel`, `ColorPanel`, `EffectsPanel`, `CropPanel`, `SmartPanel` | `EditorPage.Panels.cs:38`, `:54`, `:76`, `:118`, `:155` | manual tools |
 | `RegionPicker` | `EditorPage.Panels.cs:23` | Whole photo / Subject only / Background only → `target` |
 | `LayersPanel.Refresh` / `Row` / `BuildActiveTools` | `LayersPanel.cs:35` / `:47` / `:82` | layer list, opacity, duplicate, reorder, rename, delete |
@@ -43,6 +43,7 @@ The editing workspace, built in C#. **Phone (< 900 px):** top bar, canvas with f
 - Picker `Title` only on Android (WinUI renders it as a duplicate header).
 - Icons: a flat line (`M5 12 H19`) cannot scale with `Aspect=Uniform` (rendered as a dot) — use icons with 2-D bounds.
 - Android back button closes the erase mode first, then saves and leaves.
+- Layers panel hides Move up/down on the original photo (it stays at the bottom; the core rejects moving it).
 
 ## 6. History
 | Date | Commit | Change | Affected methods |
@@ -50,3 +51,4 @@ The editing workspace, built in C#. **Phone (< 900 px):** top bar, canvas with f
 | 2026-12-01 | no-vcs | Initial editor | all |
 | 2026-12-01 | no-vcs | Magnifier zoom icons, compare via Clicked, layers refresh on appear, WinUI back/picker fixes | `EditorPage` ctor, `OnAppearing`, `RegionPicker` |
 | 2026-12-03 | no-vcs | AI tab first and selected by default; Smart tab uses the cut-out icon; selected tab tinted; top bar right padding; text entry in a bordered field | `EditorPage` ctor, `ToolCategory`, text panel |
+| 2026-12-04 | no-vcs | Move chips hidden for the original layer | `LayersPanel.Refresh` |

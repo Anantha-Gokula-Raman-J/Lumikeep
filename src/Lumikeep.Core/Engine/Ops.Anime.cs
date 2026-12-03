@@ -136,17 +136,12 @@ public static partial class Ops
 
     private static (double r, double g, double b) Ramp(double t, (double t, Rgba c)[] stops)
     {
-        t = Math.Clamp(t, 0, 1);
-        for (int i = 1; i < stops.Length; i++)
-        {
-            if (t > stops[i].t) continue;
-            var (t0, a) = stops[i - 1]; var (t1, b) = stops[i];
-            double u = (t - t0) / Math.Max(1e-9, t1 - t0);
-            u = u * u * (3 - 2 * u); // smoothstep between stops avoids visible bands
-            return (a.R + (b.R - a.R) * u, a.G + (b.G - a.G) * u, a.B + (b.B - a.B) * u);
-        }
-        var last = stops[^1].c;
-        return (last.R, last.G, last.B);
+        int i = 1;
+        while (i < stops.Length - 1 && t > stops[i].t) i++;
+        var (t0, a) = stops[i - 1]; var (t1, b) = stops[i];
+        double u = Math.Clamp((t - t0) / Math.Max(1e-9, t1 - t0), 0, 1);
+        u = u * u * (3 - 2 * u); // smoothstep between stops avoids visible bands
+        return (a.R + (b.R - a.R) * u, a.G + (b.G - a.G) * u, a.B + (b.B - a.B) * u);
     }
 
     private static (double r, double g, double b) GradientMap(double t, Rgba c0, Rgba c1, Rgba c2)

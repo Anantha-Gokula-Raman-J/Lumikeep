@@ -34,8 +34,6 @@ public sealed class Raster
         return new Raster(width, height, px);
     }
 
-    public Raster Clone() => new(Width, Height, (byte[])Pixels.Clone());
-
     public Rgba this[int x, int y]
     {
         get
@@ -44,8 +42,6 @@ public sealed class Raster
             return new Rgba(Pixels[i], Pixels[i + 1], Pixels[i + 2], Pixels[i + 3]);
         }
     }
-
-    public override string ToString() => $"Raster {Width}x{Height}";
 }
 
 /// <summary>8-bit selection mask, 255 = selected.</summary>

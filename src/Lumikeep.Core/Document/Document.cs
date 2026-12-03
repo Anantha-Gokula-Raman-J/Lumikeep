@@ -87,8 +87,6 @@ public sealed class ImageDocument
     public int Revision { get; private set; }
     public bool CanUndo => _undo.Count > 0;
     public bool CanRedo => _redo.Count > 0;
-    public string? UndoLabel => _undo.Last?.Value.label;
-    public string? RedoLabel => _redo.Count > 0 ? _redo.Peek().label : null;
 
     public event EventHandler? Changed;
 

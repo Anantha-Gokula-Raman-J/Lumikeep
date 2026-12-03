@@ -35,8 +35,8 @@ public sealed class GatewayOptions
     public int ModelCooldownSeconds { get; set; } = 120;
 
     public List<ModelEntry> Models { get; set; } = new();
-    public string AppReferer { get; set; } = "https://tomatostudio.local";
-    public string AppTitle { get; set; } = "TomatoStudio";
+    public string AppReferer { get; set; } = "https://github.com/Anantha-Gokula-Raman-J/Lumikeep";
+    public string AppTitle { get; set; } = "Lumikeep";
 }
 
 public sealed class ModelEntry

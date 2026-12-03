@@ -84,6 +84,11 @@ public sealed class CommandRegistry
                     throw new ValidationException("The original layer is protected and cannot be deleted; hide it with set_layer_visibility instead.");
                 if (doc?.Layers.Count <= 1) throw new ValidationException("Cannot delete the only layer.");
                 break;
+            case "reorder_layer":
+                // The original is the base of the stack: moved up, it would cover every edit above it.
+                if (doc?.Find(ResolveLayerId(cmd, doc) ?? "")?.IsOriginal == true)
+                    throw new ValidationException("The original photo stays at the bottom of the layers; hide it with set_layer_visibility instead.");
+                break;
             case "replace_background":
                 var mode = cmd.Str("mode");
                 if (mode is "color" or "gradient" && cmd.StrOrNull("color") is null)

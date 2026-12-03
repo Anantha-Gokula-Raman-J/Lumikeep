@@ -38,3 +38,6 @@ coverage/
 # Harness intermediate outputs (screens, reports)
 _workspace/
 _workspace_*/
+
+# Shell crash dumps
+*.stackdump

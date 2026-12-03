@@ -7,14 +7,14 @@ Source: `src/Lumikeep.Core/Settings/AppSettings.cs` | Language: C# | Commit: no-
 ## 2. APIs and Use Cases
 | API | Entry point (file:line) | Use case |
 |---|---|---|
-| `LoadAsync()` | `AppSettings.cs:96` | startup (`AppServices.InitAsync`); v1 migration |
-| `Update(mode, localOnly, gatewayUrl, model, workingResolution, customBaseUrl)` | `AppSettings.cs:160` | Settings page; `model` applies to the current mode |
-| `SecretName(mode)` | `AppSettings.cs:72` | `openrouter_api_key` (kept from v1), `gateway_token`, `{mode}_api_key` |
-| `ModelFor(mode)` / `Model` | `AppSettings.cs:79` / `:58` | saved model or the provider default |
-| `HasKey(mode)` / `IsReady(mode)` | `AppSettings.cs:85` / `:88` | badges, Home status, setup banner |
-| `KeyAsync(mode)` / `SetKeyAsync(mode, key)` | `AppSettings.cs:135` / `:140` | transports read keys lazily; Settings saves them |
-| `SetApiKeyAsync` / `SetGatewayTokenAsync` | `AppSettings.cs:150` / `:152` | current-mode shortcuts |
-| `EffectiveMode`, `Provider`, `Models`, `CustomBaseUrl` | `AppSettings.cs:55`–`:61` | `LocalOnly` forces Offline |
+| `LoadAsync()` | `AppSettings.cs:87` | startup (`AppServices.InitAsync`); v1 migration |
+| `Update(mode, localOnly, gatewayUrl, model, workingResolution, customBaseUrl)` | `AppSettings.cs:151` | Settings page; `model` applies to the current mode |
+| `SecretName(mode)` | `AppSettings.cs:63` | `openrouter_api_key` (kept from v1), `gateway_token`, `{mode}_api_key` |
+| `ModelFor(mode)` / `Model` | `AppSettings.cs:70` / `:50` | saved model or the provider default |
+| `HasKey(mode)` / `IsReady(mode)` | `AppSettings.cs:76` / `:79` | badges, Home status, setup banner |
+| `KeyAsync(mode)` / `SetKeyAsync(mode, key)` | `AppSettings.cs:126` / `:131` | transports read keys lazily; Settings saves them |
+| `SetApiKeyAsync` / `SetGatewayTokenAsync` | `AppSettings.cs:141` / `:143` | current-mode shortcuts |
+| `EffectiveMode`, `Provider`, `Models`, `CustomBaseUrl` | `AppSettings.cs:47`–`:48` | `LocalOnly` forces Offline |
 
 ## 3. Data Flows
 - Startup: `HomePage.OnAppearing -> AppServices.InitAsync -> AppSettings.LoadAsync -> (migrate v1 "model" -> OpenRouter/Gateway) -> SafeSecret per provider -> Save`
@@ -37,9 +37,11 @@ Source: `src/Lumikeep.Core/Settings/AppSettings.cs` | Language: C# | Commit: no-
 - Secure storage failures (e.g. Windows without credentials) are caught → treated as "no key".
 - Default gateway URL: `http://10.0.2.2:5296` on the Android emulator, `http://localhost:5296` otherwise; cleartext only for those hosts (`Platforms/Android/Resources/xml/network_security_config.xml`).
 - Working resolution clamped to 1024–6000 px.
+- The in-memory `MemoryStore` lives in the test project (`tests/Lumikeep.Core.Tests/TestUtil.cs`), not in the shipped library; `AppSettings.Models` removed as unused.
 
 ## 6. History
 | Date | Commit | Change | Affected methods |
 |---|---|---|---|
 | 2026-12-01 | no-vcs | Initial settings | all |
 | 2026-12-03 | no-vcs | Direct providers (OpenAI, Anthropic, Gemini, Custom): per-provider keys and models, v1 migration, readiness | `LoadAsync`, `Update`, `SetKeyAsync`, `KeyAsync`, `ModelFor`, `HasKey`, `IsReady`, `SecretName` |
+| 2026-12-04 | no-vcs | `MemoryStore` moved to tests; unused `Models` removed | `AppSettings` |

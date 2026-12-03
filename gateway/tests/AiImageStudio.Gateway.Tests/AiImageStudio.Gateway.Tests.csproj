@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AiImageStudio.Gateway\AiImageStudio.Gateway.csproj" />
+    <!-- The app's command validator: mock-mode plans must be commands the app really accepts. -->
+    <ProjectReference Include="..\..\..\src\Lumikeep.Core\Lumikeep.Core.csproj" />
   </ItemGroup>
 
 </Project>

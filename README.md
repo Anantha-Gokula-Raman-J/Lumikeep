@@ -2,13 +2,21 @@
 
 # Lumikeep
 
+[![CI](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/actions/workflows/ci.yml/badge.svg)](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/actions/workflows/ci.yml)
+[![Coverage 99.5%](https://img.shields.io/badge/coverage-99.5%25-brightgreen)](docs/COVERAGE.md)
+[![Tests 352 passing](https://img.shields.io/badge/tests-352%20passing-brightgreen)](docs/COVERAGE.md)
+[![Release](https://img.shields.io/github/v/release/Anantha-Gokula-Raman-J/Lumikeep)](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/latest)
+[![.NET 10 MAUI](https://img.shields.io/badge/.NET%2010-MAUI-512BD4)](https://dotnet.microsoft.com/apps/maui)
+[![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20Windows-informational)](#download-and-install)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Edit photos by describing the change. Your photo never leaves your device.**
 
 Lumikeep is a free, open-source photo editor for Android and Windows. Type what you want ("make it warmer and brighter", "blur the background", "turn it into a watercolor") and an AI assistant turns your words into edit steps that run on your phone or PC. You review the result and keep or reject it.
 
 The AI never sees your photo. Lumikeep analyses the image on the device and sends only text: your request plus a short written summary such as "landscape, a little dark, warm cast, subject left of centre". Bring your own API key for **OpenAI (ChatGPT models)**, **Anthropic (Claude)**, **Google Gemini**, **OpenRouter** or any OpenAI-compatible service, or use the built-in on-device assistant with no network at all.
 
-**[⬇ Android APK](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Android.apk)** · **[⬇ Windows x64 ZIP](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Windows-x64.zip)** · [SHA-256](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-SHA256.txt) · [All releases](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases)
+**[⬇ Android APK](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.1/Lumikeep-1.0.1-Android.apk)** · **[⬇ Windows x64 ZIP](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.1/Lumikeep-1.0.1-Windows-x64.zip)** · [SHA-256](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.1/Lumikeep-1.0.1-SHA256.txt) · [All releases](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases)
 
 | Home | Describe an edit | Keep or reject |
 | --- | --- | --- |
@@ -45,6 +53,16 @@ Lumikeep splits the job differently:
 3. **Your device edits.** Every call is validated (types, ranges, layer ids) and run locally. Nothing is applied until you tap **Accept**, and every step can be undone.
 
 A **What the AI sees** button in the chat shows the exact text that was sent, so you can check for yourself. A privacy guard inspects every outgoing request and blocks image bytes, base64 data, data/file/content URIs and local file paths before anything reaches the network.
+
+## Engineering highlights
+
+- **Privacy by design, enforced in code.** One method, `ChatTransportBase.PostJsonAsync`, makes every AI request, and it runs a privacy guard first that rejects anything image-like. The self-hosted gateway runs the same check on the server. Tests send forged base64, data URIs, file paths and fake image blocks and expect each one to be refused.
+- **The AI is limited to a validated tool interface.** A catalog of 39 typed editor commands, with ranges, enums and layer ids, is the only way the model can change anything. Each call is validated, runs on the device, can be undone, and waits for the user to accept it. The buttons in the UI go through the same commands, so manual and AI edits behave the same.
+- **Several providers, one interface.** Native transports for OpenAI, Anthropic (Messages API), Gemini, OpenRouter (free-model failover with cooldowns), any OpenAI-compatible server, a self-hosted ASP.NET Core gateway, and an offline keyword planner that takes over when the network fails.
+- **On-device computer vision.** A SkiaSharp image engine: tone, colour, nine styles including a cel-anime look, subject segmentation (k-means and Otsu), inpainting, EXIF orientation. Faces are detected by the YuNet face model running on ONNX Runtime.
+- **One shared core.** Engine, commands, AI and storage live in a plain `net10.0` library, and the .NET MAUI app is a thin UI over it, with a phone and a desktop layout.
+- **Tested the way people use it.** [352 tests, 99.5 % line coverage](docs/COVERAGE.md): typed chat requests, editing sessions, damaged and rotated photo files, the face model on drawn faces, and the gateway hosted in-process over HTTP. Writing these tests found and fixed five real bugs. [CI](.github/workflows/ci.yml) runs them on every push.
+- **Spec-first workflow.** Every module has a spec with entry points, data flows, edge cases and a change history ([specs/index.md](specs/index.md)), and each code change updates its spec.
 
 ## Features
 
@@ -91,7 +109,7 @@ If you paste a key into the wrong provider (for example an OpenRouter key under 
 
 ### Android 7.0 (API 24) or newer
 
-1. Download **[Lumikeep-1.0.0-Android.apk](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Android.apk)** on your phone.
+1. Download **[Lumikeep-1.0.1-Android.apk](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.1/Lumikeep-1.0.1-Android.apk)** on your phone.
 2. Open it and allow your browser or file manager to install unknown apps when Android asks.
 3. Open **Lumikeep** and tap **Try a sample** or **Open photo**.
 
@@ -99,16 +117,16 @@ The APK is not on Google Play and is signed with a development key, so Play Prot
 
 ### Windows 10 (1809) or Windows 11, x64
 
-1. Download **[Lumikeep-1.0.0-Windows-x64.zip](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-Windows-x64.zip)**.
+1. Download **[Lumikeep-1.0.1-Windows-x64.zip](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.1/Lumikeep-1.0.1-Windows-x64.zip)**.
 2. Extract **the whole folder** to a place you will keep.
 3. Run **Lumikeep.App.exe**.
 
 The package is self-contained: you do not need .NET installed. It is unsigned, so Windows SmartScreen may ask you to confirm with **More info → Run anyway**.
 
-Compare file hashes with [Lumikeep-1.0.0-SHA256.txt](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.0/Lumikeep-1.0.0-SHA256.txt):
+Compare file hashes with [Lumikeep-1.0.1-SHA256.txt](https://github.com/Anantha-Gokula-Raman-J/Lumikeep/releases/download/v1.0.1/Lumikeep-1.0.1-SHA256.txt):
 
 ~~~powershell
-Get-FileHash .\Lumikeep-1.0.0-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Lumikeep-1.0.1-Windows-x64.zip -Algorithm SHA256
 ~~~
 
 ## Connect an AI service
@@ -174,18 +192,20 @@ For live models, set `Gateway:OpenRouterApiKey` and `Gateway:Mode=Live` with `do
 
 ## Tests
 
-The core library has **144 xUnit tests**, and the gateway has 32 more. They cover:
+**352 xUnit tests** (283 core, 69 gateway) give **99.5 % line coverage** of the core library, the face detector and the gateway. 32 of 37 files are at 100 %. The [coverage report](docs/COVERAGE.md) lists every file, the bugs the tests found, and why each of the 23 remaining lines is unreachable from a real scenario.
 
-- the editing engine and every command's validation;
+The tests act like a user rather than poking at internals. They cover:
+
+- 52 everyday chat requests through the full loop, from typed text to an accepted edit;
+- editing sessions: every slider, look, crop, rotation, layer action and export format, with undo and redo;
+- real-world files: all eight EXIF orientations, huge, truncated and damaged images;
 - the privacy guard against image bytes, base64, URIs, paths and forged content blocks;
-- each AI transport's exact request shape, error mapping and failover (with a local fake HTTP handler, so no network or key is needed);
-- settings migration and key handling;
-- the full chat loop from request to accepted edit.
-
-The provider, transport and factory code has 100% line coverage.
+- each AI transport's request shape, error mapping, timeouts and failover, using a fake HTTP handler, so no network or key is needed;
+- the self-hosted gateway, running in-process, with the app talking to it over HTTP.
 
 ~~~powershell
-dotnet test tests/Lumikeep.Core.Tests --collect:"XPlat Code Coverage"
+dotnet test tests/Lumikeep.Core.Tests --settings coverage.runsettings --collect:"XPlat Code Coverage"
+dotnet test gateway/tests/AiImageStudio.Gateway.Tests --settings coverage.runsettings --collect:"XPlat Code Coverage"
 ~~~
 
 Optional live tests against real models only call a model when you set `LUMIKEEP_LIVE=1` and configure a key.
@@ -197,10 +217,11 @@ src/
   Lumikeep.Core/     Engine (SkiaSharp ops), Analysis, Document, Commands, Ai (transports, planner, privacy guard), Storage, Settings
   Lumikeep.Vision/   YuNet face detector on ONNX Runtime
   Lumikeep.App/      .NET MAUI app: Home, Editor, Chat, Settings, theme and platform services
-tests/               xUnit tests for Lumikeep.Core
+tests/               xUnit scenario and unit tests for Lumikeep.Core and Lumikeep.Vision
 gateway/             Optional ASP.NET Core text-only gateway and its tests
 specs/               Module specs: entry points, data flows, edge cases, history
-docs/                README images and demo video
+docs/                Coverage report, README images and demo video
+.github/workflows/   CI: tests and coverage on every push
 .claude/             Agents and skills used to design, build, audit and test the app
 ~~~
 

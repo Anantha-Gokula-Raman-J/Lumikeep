@@ -19,14 +19,6 @@ public interface ISecretStore
     Task SetAsync(string key, string? value);
 }
 
-public sealed class MemoryStore : IKeyValueStore, ISecretStore
-{
-    private readonly Dictionary<string, string?> _d = new();
-    public string? Get(string key) => _d.GetValueOrDefault(key);
-    public void Set(string key, string? value) => _d[key] = value;
-    public Task<string?> GetAsync(string key) => Task.FromResult(Get(key));
-    public Task SetAsync(string key, string? value) { Set(key, value); return Task.CompletedTask; }
-}
 
 /// <summary>
 /// Non-secret preferences as JSON in platform preferences. Each provider's API key and the gateway token go to secure storage
@@ -58,7 +50,6 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string Model => ModelFor(Mode);
     /// <summary>A key is stored for the selected provider.</summary>
     public bool HasApiKey => HasKey(Mode);
-    public IReadOnlyList<AiModelInfo> Models => Provider.SuggestedModels;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

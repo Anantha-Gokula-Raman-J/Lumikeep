@@ -2,8 +2,7 @@ namespace Lumikeep.Core.Ai;
 
 public sealed record AiModelInfo(string Id, string DisplayName)
 {
-    /// <summary>Free OpenRouter models carry the ":free" suffix. Lumikeep never calls paid models.</summary>
-    public bool Free => LooksFree(Id);
+    /// <summary>Free OpenRouter models carry the ":free" suffix. Lumikeep never calls paid OpenRouter models.</summary>
     public static bool LooksFree(string id) => id.EndsWith(":free", StringComparison.OrdinalIgnoreCase);
 }
 
@@ -13,7 +12,7 @@ public static class AiModels
     public const int CatalogVersion = 1;
 
     /// <summary>
-    /// Free OpenRouter models with tool calling, in failover order (ranked by the TomatoStudio tool-calling benchmark).
+    /// Free OpenRouter models with tool calling, in failover order (ranked by an earlier tool-calling benchmark).
     /// Excluded on purpose: thinkingmachines/inkling-2-small:free (403 for API use) and perplexity/pplx-decider-flash-v1.3:free (delisted).
     /// </summary>
     public static readonly IReadOnlyList<AiModelInfo> Defaults =

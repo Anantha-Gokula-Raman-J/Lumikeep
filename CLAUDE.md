@@ -23,3 +23,4 @@ On-device AI photo editor in .NET MAUI (Android + Windows). Photos never leave t
 | 2026-12-02 | Stale-APK recovery, picker multi-select and phone AI tab notes | maui-build-test | QA: app ran an old Core library after a locked-file build failure |
 | 2026-12-02 | winopen.ps1 (Win32 Open dialog), wintap prefers Buttons, YuNet face-model check | maui-build-test | Windows QA could not open a photo or press Back |
 | 2026-12-03 | Direct API-key providers (OpenAI, Anthropic, Gemini, custom), UI redesign, Android scroll fix | specs core/ai, core/settings, app/* | user request: not OpenRouter-only; hierarchy redesign |
+| 2026-12-04 | Gateway E2E tests run in-process (no env var); coverage runsettings and CI workflow | maui-build-test, .github/workflows | coverage work |

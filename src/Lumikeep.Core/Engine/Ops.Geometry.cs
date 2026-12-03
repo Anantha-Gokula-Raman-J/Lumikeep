@@ -195,8 +195,6 @@ public static partial class Ops
 
     public static Mask Flip(Mask m, bool horizontal) => RasterAlphaToMask(Flip(MaskToRaster(m), horizontal));
 
-    public static Mask Resize(Mask m, int width, int height) => m.Resized(width, height);
-
     internal static Raster MaskToRaster(Mask m)
     {
         var d = new byte[m.Width * m.Height * 4];

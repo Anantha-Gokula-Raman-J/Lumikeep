@@ -304,7 +304,9 @@ public sealed class EditorController
                 var id = CommandRegistry.ResolveLayerId(c, s)!;
                 int idx = s.Layers.FindIndex(l => l.Id == id);
                 int dest = c.Str("direction") switch { "up" => idx + 1, "down" => idx - 1, "top" => s.Layers.Count - 1, _ => 0 };
-                dest = Math.Clamp(dest, 0, s.Layers.Count - 1);
+                // Nothing goes beneath the original photo, where it would be hidden by it.
+                int floor = s.Layers[0].IsOriginal ? 1 : 0;
+                dest = Math.Clamp(dest, floor, s.Layers.Count - 1);
                 if (dest == idx) return CommandResult.Success("layer already there");
                 var layer = s.Layers[idx];
                 Doc.Commit("Move layer", s with { Layers = s.Layers.RemoveAt(idx).Insert(dest, layer) });

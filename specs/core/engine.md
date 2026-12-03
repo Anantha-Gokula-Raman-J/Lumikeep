@@ -21,15 +21,15 @@ Pure pixel engine. `Raster` buffers are never mutated after creation; every `Ops
 | `SegmentSubject(r)` | `Ops.Smart.cs:11` | subject selection, background tools, analysis |
 | `Inpaint(r, mask)` | `Ops.Smart.cs:188` | erase object, blur-background prefill |
 | `Stylize(r, style, strength)` | `Ops.Smart.cs:279` | 9 on-device styles in `Styles` |
-| `CelAnime(r, layout?, face?)` | `Ops.Ghibli.cs:34` | `anime_painting` style ("Ghibli-like" requests): cel regions, ink, anime eyes, painted sky |
-| `ParsePortrait(r)` → `PortraitParse` | `Ops.Ghibli.cs:88` | on-device subject, plain-background test, layout, face points (face model first, else estimate), all model faces (`Faces`, `FaceModel`, `FaceModelRan` = the model ran, so an empty `Faces` means none), region map (style + analyzer) |
-| `FaceDetection.Detector` / `TryDetect(r)` / `IFaceDetector` | `FaceDetection.cs:21` | optional on-device face model installed by the app (YuNet in `src/Lumikeep.Vision`); null result = not installed or failed |
-| `PickMainFace(faces, layout)` | `Ops.Ghibli.cs:122` | face inside the portrait head, else the largest (width ≥ 4 %) |
-| `DetectPortraitLayout(mask)` | `Ops.Ghibli.cs:137` | head-and-shoulders from silhouette width profile (needs a neck) |
+| `CelAnime(r, layout?, face?)` | `Ops.Ghibli.cs:37` | `anime_painting` style ("Ghibli-like" requests): cel regions, ink, anime eyes, painted sky |
+| `ParsePortrait(r)` → `PortraitParse` | `Ops.Ghibli.cs:91` | on-device subject, plain-background test, layout, face points (face model first, else estimate), all model faces (`Faces`, `FaceModel`, `FaceModelRan` = the model ran, so an empty `Faces` means none), region map (style + analyzer) |
+| `FaceDetection.Detector` / `TryDetect(r)` / `IFaceDetector` | `FaceDetection.cs:23` | optional on-device face model installed by the app (YuNet in `src/Lumikeep.Vision`); null result = not installed or failed |
+| `PickMainFace(faces, layout)` | `Ops.Ghibli.cs:127` | face inside the portrait head, else the largest (width ≥ 4 %) |
+| `DetectPortraitLayout(mask)` | `Ops.Ghibli.cs:142` | head-and-shoulders from silhouette width profile (needs a neck) |
 | `EstimateFaceLandmarks(r, layout)` | `Ops.Face.cs:12` | heuristic 5 face points (eye valleys with position prior, mouth row); null when implausible |
-| `PaintedSky(w, h)` / `DrawFace` | `Ops.Ghibli.cs:436` / `:596` | procedural sky with cumulus; anime eyes, brows, nose, mouth at face points |
+| `PaintedSky(w, h)` / `DrawFace` | `Ops.Ghibli.cs:441` / `:601` | procedural sky with cumulus; anime eyes, brows, nose, mouth at face points |
 | `AnimePainting(r)` | `Ops.Anime.cs:11` | soft painted gradient look; fallback for B&W photos that are not portraits |
-| `Kuwahara(r, radius)` / `PosterizeLuma(r, levels)` | `Ops.Anime.cs:200` / `:184` | painterly smoothing / hue-preserving posterise |
+| `Kuwahara(r, radius)` / `PosterizeLuma(r, levels)` | `Ops.Anime.cs:195` / `:179` | painterly smoothing / hue-preserving posterise |
 | `PortraitSubjectMask(r)` | `Ops.Anime.cs:93` | flood-fill background mask for portraits that touch the frame |
 
 ## 3. Data Flows
@@ -70,6 +70,7 @@ Pure pixel engine. `Raster` buffers are never mutated after creation; every `Ops
 - `DetectPortraitLayout` requires a neck (narrower than the head) so ellipses and blobs are not called portraits.
 - `AnimePainting` is an on-device approximation, not a generative model; B&W photos get an invented gentle palette (subject warm, background sky).
 - 90° rotations are exact; other angles zoom slightly to avoid empty corners (`RotateFree` `Ops.Geometry.cs:150`).
+- Removed as unused: per-channel `Ops.Posterize` (see the rule above), `Ops.Resize(Mask, ...)`, `Raster.Clone`. `Ramp` clamps its stop search instead of an unreachable fallback.
 
 ## 6. History
 | Date | Commit | Change | Affected methods |
@@ -80,3 +81,4 @@ Pure pixel engine. `Raster` buffers are never mutated after creation; every `Ops
 | 2026-12-02 | no-vcs | anime_painting now CelAnime (regions, cel tones, ink, anime eyes, painted sky); ParsePortrait, DetectPortraitLayout, EstimateFaceLandmarks | new Ops.Ghibli.cs, Ops.Face.cs, `Stylize` |
 | 2026-12-02 | no-vcs | Optional on-device face model hook (`IFaceDetector`, `FaceDetection`); ParsePortrait uses model faces first, exposes `Faces`/`FaceModel` | new FaceDetection.cs, `ParsePortrait`, `PickMainFace` |
 | 2026-12-03 | no-vcs | `PortraitParse.FaceModelRan`, so the analyzer can tell "model found no face" from "no model" | `ParsePortrait` |
+| 2026-12-04 | no-vcs | Dead code removed (per-channel Posterize, mask Resize, Raster.Clone, Ramp fallback) after coverage review | `Ops.Smart`, `Ops.Geometry`, `Ops.Anime.Ramp`, `Raster` |
